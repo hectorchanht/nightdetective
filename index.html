@@ -234,6 +234,11 @@
       .grade.land{animation:gradeland .5s cubic-bezier(.2,2.2,.4,1) both;}
       @keyframes gradeland{0%{transform:rotate(-20deg) scale(3.1);opacity:0;}55%{transform:rotate(-4deg) scale(.94);opacity:1;}75%{transform:rotate(-7deg) scale(1.04);}100%{transform:rotate(-6deg) scale(1);opacity:1;}}
       .grade.set{transform:rotate(-6deg);}
+      .verdict-grade-block{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 4px 2px;}
+      .verdict-grade-label{font-size:12.5px;letter-spacing:.14em;text-align:center;line-height:1.3;max-width:100%;}
+      .verdict-grade-row{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;max-width:100%;padding:6px 8px;}
+      .verdict-grade-row .grade{font-size:48px;margin:4px 6px;flex:0 0 auto;}
+      .verdict-grade-row .pill{flex:0 0 auto;}
       .verdictbox.shake{animation:vshake .4s ease;}
       @keyframes vshake{0%,100%{transform:translate(0,0);}20%{transform:translate(-4px,2px);}45%{transform:translate(4px,-2px);}70%{transform:translate(-2px,-1px);}}
       .skipbtn{margin-top:8px;min-height:36px;}
@@ -243,7 +248,21 @@
         .expr-nervous .pupils,.expr-nervous .sweat,.face-bakeneko.expr-nervous .ear-l,.face-bakeneko.expr-nervous .ear-r,.face-tamamo.expr-nervous .ear-l,.face-tamamo.expr-nervous .ear-r,.face-bakeneko.expr-nervous .bell,.face-tengu.expr-nervous .nose,.face-kappa.expr-nervous .dishwater,.face-oni.expr-nervous svg{animation:none !important;}
       }
     </style>
-  </head>
+  <meta name="description" content="玉降系列推理探案遊戲 — 查問、釘證據、指認兇手，夜夜破案。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:title" content="夜案 Night Detective｜玉降 JadeFall" />
+<meta property="og:description" content="玉降系列推理探案遊戲 — 查問、釘證據、指認兇手，夜夜破案。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://nightdetective.dawnstudio.app/" />
+<meta property="og:site_name" content="Dawn Studio" />
+<meta property="og:image" content="https://nightdetective.dawnstudio.app/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="夜案 Night Detective logo" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="夜案 Night Detective｜玉降 JadeFall" />
+<meta name="twitter:description" content="玉降系列推理探案遊戲 — 查問、釘證據、指認兇手，夜夜破案。免費即玩｜繁中・English・日本語・한국어" />
+<meta name="twitter:image" content="https://nightdetective.dawnstudio.app/og.png" />
+</head>
   <body>
     <header class="topstrip">
       <div class="topstrip-in">
@@ -588,7 +607,8 @@
       soundOff:{zh:"音 OFF", en:"SOUND OFF", ja:"音 OFF", ko:"소리 OFF"},
       langName:{zh:"繁中", en:"EN", ja:"日本語", ko:"한국어"},
       skipAnim:{zh:"跳過動畫 ▸", en:"Skip animation ▸", ja:"アニメをスキップ ▸", ko:"애니메이션 건너뛰기 ▸"},
-      tapEnter:{zh:"點按進入夜案", en:"Tap to enter Night Detective", ja:"タップして夜案へ", ko:"탭하여 야안으로"}
+      tapEnter:{zh:"點按進入夜案", en:"Tap to enter Night Detective", ja:"タップして夜案へ", ko:"탭하여 야안으로"},
+      clueImpact:{zh:"咔嚓！", en:"CLICK!", ja:"カチッ", ko:"찰칵!"}
     };
     </script>
     <script>
@@ -603,8 +623,38 @@
       focus:null, boardSel:null, speech:null, lastPin:null,
       collected:{}, asked:{}, examined:{},
       pins:{}, pickClue:null, accuseWho:null, accuseClue:null,
-      result:null, solvedCount:{}
+      result:null, solvedCount:{}, caseResults:{}, progress:{}, liveCaseId:null
     };
+    /* ================= PERSISTENT SAVE (yean-save-v1) ================= */
+    var SAVE_KEY = "yean-save-v1";
+    function saveClone(o){ try{ return JSON.parse(JSON.stringify(o||{})); }catch(e){ return {}; } }
+    function saveGame(){
+      try{
+        if(!S.progress) S.progress={};
+        if(S.liveCaseId){
+          S.progress[S.liveCaseId]={
+            collected:saveClone(S.collected),
+            asked:saveClone(S.asked),
+            examined:saveClone(S.examined),
+            pins:saveClone(S.pins)
+          };
+        }
+        var data={ v:1, solvedCount:S.solvedCount||{}, caseResults:S.caseResults||{}, progress:S.progress||{} };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      }catch(e){}
+    }
+    function loadGame(){
+      try{
+        var raw=localStorage.getItem(SAVE_KEY);
+        if(!raw) return;
+        var d=JSON.parse(raw);
+        if(!d || d.v!==1) return;
+        if(d.solvedCount && typeof d.solvedCount==="object") S.solvedCount=d.solvedCount;
+        if(d.caseResults && typeof d.caseResults==="object") S.caseResults=d.caseResults;
+        if(d.progress && typeof d.progress==="object") S.progress=d.progress;
+      }catch(e){}
+    }
+    loadGame();
     var app = document.getElementById("app");
     function L(o){ return (o && (o[S.lang] || o.zh)) || ""; }
     function u(k){ return L(UI[k]); }
@@ -946,9 +996,11 @@
         + '<h2 class="sec">'+esc(u("caseFiles"))+'</h2>';
       CASES.forEach(function(c, i){
         var solved = !!S.solvedCount[c.id];
+        var cres = (S.caseResults && S.caseResults[c.id]) ? S.caseResults[c.id] : null;
         h += '<div class="card casecard"><div class="row">'
           + '<span class="pill bronze">'+esc(L(c.no))+'</span><span class="pill">'+esc(L(c.place))+'</span>'
-          + (solved ? '<span class="doneflag">'+esc(u("solvedTag"))+'</span>' : '') + '</div>'
+          + (solved ? '<span class="doneflag">'+esc(u("solvedTag"))+'</span>' : '')
+          + (solved && cres ? '<span class="pill bronze mono" title="'+esc(u("gradeName"))+'">'+esc(cres.grade)+' · '+cres.total+' / 100</span>' : '') + '</div>'
           + '<h3>'+esc(L(c.title))+'</h3><p class="one">'+esc(L(c.one))+'</p>'
           + '<div class="ft"><span class="pill jade">'+esc(L(c.difficulty))+'</span>'
           + '<span class="pill mono">'+c.suspects.length+' '+esc(u("suspectsN"))+'</span>'
@@ -1066,7 +1118,14 @@
       var grade = total>=90 ? "S" : total>=75 ? "A" : total>=55 ? "B" : total>=35 ? "C" : "D";
       S.result = { solved:solved, whoOK:whoOK, caseScore:caseScore, boardScore:boardScore,
         effScore:effScore, total:total, grade:grade, asked:asked, pins:pinIds.length, correctPins:correct };
-      if(solved) S.solvedCount[c.id]=true;
+      if(solved){
+        S.solvedCount[c.id]=true;
+        var prevRes = S.caseResults[c.id];
+        if(!prevRes || total>=prevRes.total){
+          S.caseResults[c.id]={ grade:grade, total:total, caseScore:caseScore, boardScore:boardScore, effScore:effScore, solved:true };
+        }
+      }
+      saveGame();
       return S.result;
     }
     function renderVerdict(){
@@ -1085,9 +1144,9 @@
         + '<p style="font-size:14.5px; margin:2px 0;">'+esc(msg)+'</p>'
         + '<h2 class="sec" style="text-align:left;">'+esc(u("truthT"))+'</h2>'
         + '<p style="text-align:left; font-size:13.5px; margin:0;">'+esc(L(c.reveal))+'</p>'
-        + '<div class="row" style="justify-content:center; margin-top:10px;"><span class="muted">'+esc(u("gradeName"))+'</span>'
-        + '<span class="grade dot'+(done?" set":" pre")+'" id="gradeseal">'+r.grade+'</span>'
-        + '<span class="pill mono" id="totalpill">'+esc(u("scoreTotal"))+' '+(done?r.total:0)+' / 100</span></div>'
+        + '<div class="verdict-grade-block"><span class="muted verdict-grade-label">'+esc(u("gradeName"))+'</span>'
+        + '<div class="verdict-grade-row"><span class="grade dot'+(done?" set":" pre")+'" id="gradeseal">'+r.grade+'</span>'
+        + '<span class="pill mono" id="totalpill">'+esc(u("scoreTotal"))+' '+(done?r.total:0)+' / 100</span></div></div>'
         + '<div class="scoregrid">'
         + vrow(esc(u("scoreCase")), r.caseScore, 60, 0)
         + vrow(esc(u("scoreBoard"))+'（'+r.correctPins+'/'+r.pins+' '+esc(u("correctW"))+'）', r.boardScore, 25, 1)
@@ -1206,20 +1265,31 @@
     }
 
     /* ================= ACTIONS ================= */
-    function resetCase(i){
+    function resetCase(i, fresh){
       S.caseIdx=i; S.tab="ask"; S.focus=CASES[i].suspects[0]; S.boardSel=CASES[i].suspects[0];
       S.speech=null; S.lastPin=null;
-      S.collected={}; S.asked={}; S.examined={}; S.pins={};
+      var cid=CASES[i].id; S.liveCaseId=cid;
+      if(!S.progress) S.progress={};
+      if(!fresh && S.progress[cid]){
+        var savedP=S.progress[cid];
+        S.collected=saveClone(savedP.collected);
+        S.asked=saveClone(savedP.asked);
+        S.examined=saveClone(savedP.examined);
+        S.pins=saveClone(savedP.pins);
+      } else {
+        S.collected={}; S.asked={}; S.examined={}; S.pins={};
+      }
       S.pickClue=null; S.accuseWho=null; S.accuseClue=null; S.result=null; S.ceremonyDone=false; clearCeremony();
+      if(fresh) saveGame();
     }
-    function giveClue(id){ if(S.collected[id]) return false; S.collected[id]=true; sndClue(); impact("カチッ", true); return true; }
+    function giveClue(id){ if(S.collected[id]) return false; S.collected[id]=true; sndClue(); impact(u("clueImpact"), true); saveGame(); return true; }
 
     document.addEventListener("click", function(e){
       if(S.screen==="verdict" && !S.ceremonyDone && e.target.closest && e.target.closest(".verdictbox")){ finishCeremony(); return; }
       var t = e.target.closest("[data-act]");
       if(!t) return;
       var act=t.getAttribute("data-act");
-      if(act==="unpin"){ delete S.pins[t.getAttribute("data-id")]; sndTap(); renderCase(); return; }
+      if(act==="unpin"){ delete S.pins[t.getAttribute("data-id")]; sndTap(); saveGame(); renderCase(); return; }
       switch(act){
         case "open": { sndTap(); var oi=parseInt(t.getAttribute("data-i"),10); var orc=t.getBoundingClientRect(); openCaseWithLight(oi, orc.left+orc.width/2, orc.top+orc.height/2); break; }
         case "home": sndTap(); renderHome(); break;
@@ -1227,7 +1297,7 @@
         case "focus": sndTap(); S.focus=t.getAttribute("data-id"); renderCase(); break;
         case "boardsel": {
           var target=t.getAttribute("data-id");
-          if(S.pickClue){ S.pins[S.pickClue]=target; S.lastPin=S.pickClue; S.pickClue=null; S.boardSel=target; sndPin(); impact("ピッ", true); }
+          if(S.pickClue){ S.pins[S.pickClue]=target; S.lastPin=S.pickClue; S.pickClue=null; S.boardSel=target; sndPin(); impact("ピッ", true); saveGame(); }
           else { S.boardSel=target; sndTap(); }
           renderCase(); break;
         }
@@ -1239,6 +1309,7 @@
           if(!S.asked[key]){ S.asked[key]=true; if(q.clue && giveClue(q.clue)) newClue=q.clue; }
           else sndTap();
           S.speech={ who:sid, text:L(q.a), tense:!!q.tense };
+          saveGame();
           renderCase();
           if(newClue){ flyClue(rect, L(cur().clues[newClue].title)); setTimeout(function(){ clueBurst(newClue); }, 60); }
           break;
@@ -1250,6 +1321,7 @@
           var sp=cur().scenes.filter(function(x){return x.id===spid;})[0];
           var nc=null;
           if(sp && giveClue(sp.clue)) nc=sp.clue;
+          saveGame();
           renderCase();
           if(nc){ flyClue(rect2, L(cur().clues[nc].title)); setTimeout(function(){ clueBurst(nc); }, 60); }
           break;
@@ -1259,7 +1331,7 @@
         case "accuseclue": sndTap(); S.accuseClue=t.getAttribute("data-id"); renderCase(); break;
         case "accuse": runDrama(function(){ judge(); renderVerdict(); }); break;
         case "continue": sndTap(); S.tab="board"; renderCase(); break;
-        case "retry": sndTap(); resetCase(S.caseIdx); renderCase(); break;
+        case "retry": sndTap(); resetCase(S.caseIdx, true); renderCase(); break;
         case "next": sndTap(); resetCase(S.caseIdx+1); renderCase(); break;
       }
     });
