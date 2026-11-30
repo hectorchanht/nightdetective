@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>玉降夜案 · JadeFall Night Detective</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Serif+JP:wght@500;700;900&family=Noto+Serif+KR:wght@500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#e9e4d8; --bg2:#ded5c2; --panel:#f4efe3; --panel2:#ece4d0;
+        --ink:#23201a; --ink2:#5c5546; --line:#b9ac8f;
+        --jade:#1f7a5c; --jade-deep:#14523d; --jade-soft:#cfe3d6;
+        --bronze:#9a742f; --bronze-soft:#e8dcc0;
+        --red:#b3372a; --red-soft:#f0d5cf; --gold:#c9a227;
+        --shadow:0 2px 0 rgba(35,32,26,.18), 0 8px 18px rgba(35,32,26,.12);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#14160f; --bg2:#0b0d09; --panel:#1e221b; --panel2:#262b21;
+          --ink:#ece5d3; --ink2:#a89e83; --line:#3d4436;
+          --jade:#3fae85; --jade-deep:#7fd1ae; --jade-soft:#1d3329;
+          --bronze:#c49b4a; --bronze-soft:#33291a;
+          --red:#e0584a; --red-soft:#3a201c;
+          --shadow:0 2px 0 rgba(0,0,0,.5), 0 8px 18px rgba(0,0,0,.45);
+        }
+      }
+      *{box-sizing:border-box;}
+      html,body{height:100%;}
+      body{
+        margin:0; overflow:hidden; display:flex; flex-direction:column;
+        background:var(--bg2); background-image:radial-gradient(var(--bg) 1px, transparent 1px); background-size:6px 6px;
+        color:var(--ink); font-family:"Noto Serif TC","Noto Serif JP","Noto Serif KR",serif; line-height:1.45;
+      }
+      button{font-family:inherit; cursor:pointer; min-height:44px;}
+      .mono{font-family:"Space Mono",monospace;}
+      .dot{font-family:"DotGothic16","Noto Serif TC",sans-serif;}
+
+      /* ---------- top strip ---------- */
+      .topstrip{background:var(--bg); border-bottom:3px double var(--line); padding-top:env(safe-area-inset-top); flex:0 0 auto;}
+      .topstrip-in{max-width:620px; margin:0 auto; padding:6px 12px; display:flex; align-items:center; gap:8px;}
+      .seal{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:900;font-size:20px;border-radius:6px;box-shadow:var(--shadow);transform:rotate(-3deg);}
+      .topstrip h1{font-size:17px;margin:0;letter-spacing:.12em;font-weight:900;}
+      .topstrip .sub{font-size:10px;color:var(--ink2);letter-spacing:.08em;}
+      .topstrip .spacer{flex:1;}
+      .iconbtn{min-width:44px;padding:5px 9px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-weight:700;font-size:12.5px;}
+      .iconbtn[aria-pressed="true"]{border-color:var(--jade);color:var(--jade-deep);background:var(--jade-soft);}
+      .langrow{display:none; gap:6px; padding:0 12px 8px; max-width:620px; margin:0 auto; flex-wrap:wrap;}
+      .langrow.open{display:flex;}
+      .langrow button{flex:1; min-height:44px; border:2px solid var(--line); background:var(--panel); color:var(--ink); border-radius:8px; font-weight:700; font-size:14px;}
+      .langrow button[aria-pressed="true"]{border-color:var(--red); color:var(--red); background:var(--red-soft);}
+
+      /* ---------- stage ---------- */
+      main{flex:1 1 auto; min-height:0; display:flex; width:100%;}
+      .screen{width:100%; max-width:620px; margin:0 auto; padding:10px 12px calc(8px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; min-height:0; overflow:hidden;}
+      .pill{display:inline-flex;align-items:center;gap:4px;font-family:"Space Mono",monospace;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);white-space:nowrap;}
+      .pill.jade{background:var(--jade-soft);border-color:var(--jade);color:var(--jade-deep);}
+      .pill.bronze{background:var(--bronze-soft);border-color:var(--bronze);color:var(--bronze);}
+      .pill.red{background:var(--red-soft);border-color:var(--red);color:var(--red);}
+      .card{background:var(--panel);border:2px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--jade-deep);background:var(--jade);color:#fff;font-weight:900;font-size:15px;letter-spacing:.05em;padding:8px 14px;border-radius:10px;box-shadow:0 3px 0 var(--jade-deep);width:100%;}
+      .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--jade-deep);}
+      .btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line);box-shadow:0 3px 0 var(--line);}
+      .btn.red{background:var(--red);border-color:#7e271e;box-shadow:0 3px 0 #7e271e;}
+      .btn:disabled{opacity:.45;cursor:not-allowed;}
+      .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+      .muted{color:var(--ink2);font-size:12.5px;}
+      h2.sec{font-size:13px;letter-spacing:.18em;margin:7px 0 4px;color:var(--ink2);font-weight:700;}
+      h2.sec::before{content:"◆ ";color:var(--jade);}
+
+      /* ---------- home (one viewport) ---------- */
+      .hero .big{font-size:clamp(26px,7.4vw,34px);font-weight:900;letter-spacing:.08em;margin:0;line-height:1.12;}
+      .hero .big .r{color:var(--red);}
+      .hero p{margin:2px 0 0;font-size:13px;}
+      .rulesgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px;}
+      .rulesgrid .rl{background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:5px 8px;font-size:11.5px;line-height:1.35;}
+      .rulesgrid .rl b{color:var(--jade-deep);display:block;font-size:12px;}
+      .casecard{margin-top:8px;width:100%;text-align:left;padding:8px 10px;}
+      .casecard h3{margin:3px 0 1px;font-size:18px;font-weight:900;}
+      .casecard .one{margin:0;font-size:13px;}
+      .casecard .ft{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;}
+      .doneflag{font-family:"DotGothic16",sans-serif;color:var(--red);border:2px solid var(--red);border-radius:6px;padding:0 7px;transform:rotate(-4deg);font-size:13px;}
+
+      /* ---------- case head ---------- */
+      .casehead h2{font-size:21px;margin:2px 0 0;font-weight:900;}
+      .casehead .one{margin:2px 0 6px;font-size:13px;}
+
+      /* ---------- suspect strip + stage ---------- */
+      .strip{display:flex;gap:6px;margin-top:8px;}
+      .strip button{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:4px 2px 2px;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:0;}
+      .strip button[aria-pressed="true"]{border-color:var(--bronze);background:var(--bronze-soft);box-shadow:0 3px 0 var(--bronze);}
+      .strip .nm{font-size:10.5px;font-weight:700;line-height:1.1;text-align:center;}
+      .stage{flex:1 1 auto;min-height:0;display:flex;gap:10px;margin-top:8px;background:var(--panel);border:2px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px;position:relative;overflow:hidden;}
+      .stage .face{flex:0 0 38%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+      .stage .face .who{font-weight:900;font-size:14px;text-align:center;line-height:1.25;}
+      .stage .face .kind{font-size:11px;color:var(--ink2);text-align:center;}
+      .bubble{flex:1;display:flex;flex-direction:column;min-width:0;}
+      .bubble .trait{font-size:12px;color:var(--ink2);}
+      .bubble .speech{flex:1;display:flex;align-items:center;font-size:14.5px;background:var(--jade-soft);border:2px solid var(--jade);border-radius:10px;padding:8px 10px;margin-top:6px;position:relative;}
+      .bubble .speech::before{content:"";position:absolute;left:-9px;top:50%;border:5px solid transparent;border-right-color:var(--jade);}
+      .qlist{display:grid;gap:6px;margin-top:8px;}
+      .qbtn{display:block;width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px;font-weight:700;color:var(--ink);min-height:44px;}
+      .qbtn small{font-weight:400;color:var(--ink2);font-size:11.5px;margin-left:6px;}
+      .qbtn.asked{opacity:.6;}
+
+      /* chibi faces */
+      .facebox{width:104px;height:104px;position:relative;}
+      .facebox svg{width:100%;height:100%;display:block;}
+      .facebox.small{width:40px;height:40px;}
+      .facebox.mini{width:34px;height:34px;}
+      .expr-nervous .pupils{animation:dart 0.9s ease-in-out infinite;}
+      @keyframes dart{0%,100%{transform:translateX(-2.5px);}50%{transform:translateX(2.5px);}}
+      .sweat{opacity:0;}
+      .expr-nervous .sweat{opacity:1;animation:sweatdrop 1.1s ease-in infinite;}
+      @keyframes sweatdrop{0%{transform:translateY(-3px);opacity:0;}30%{opacity:1;}100%{transform:translateY(7px);opacity:0;}}
+      .expr-shock{animation:shockshake .5s ease-in-out 2;}
+      @keyframes shockshake{0%,100%{transform:translateX(0) rotate(0);}25%{transform:translateX(-4px) rotate(-3deg);}75%{transform:translateX(4px) rotate(3deg);}}
+      .expr-calm .pupils{animation:none;}
+
+      /* ---------- scene ---------- */
+      .spot{margin-top:8px;width:100%;text-align:left;}
+      .spot h4{margin:0;font-size:16px;font-weight:900;display:inline;}
+      .spot p{margin:2px 0 0;font-size:12.5px;color:var(--ink2);}
+      .spotarea{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;}
+
+      /* ---------- clue cards & chips ---------- */
+      .clue{margin-top:8px;padding:9px 10px 9px 14px;border:2px solid var(--bronze);border-radius:10px;background:var(--panel);box-shadow:var(--shadow);position:relative;}
+      .clue::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--bronze);border-radius:10px 0 0 10px;}
+      .clue h5{margin:0;font-size:15px;font-weight:900;display:inline;}
+      .clue p{margin:2px 0 4px;font-size:13px;}
+      .cluepop{animation:cluein .45s cubic-bezier(.2,1.6,.4,1) both;}
+      @keyframes cluein{from{transform:scale(.6) rotate(-4deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+      .chipgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;}
+      .chipbtn{border:2px solid var(--bronze);background:var(--panel);border-radius:10px;padding:6px 8px;font-size:12.5px;font-weight:700;text-align:left;color:var(--ink);min-height:44px;line-height:1.3;}
+      .chipbtn small{display:block;font-weight:400;color:var(--ink2);font-size:11px;}
+      .chipbtn[aria-pressed="true"]{outline:3px solid var(--jade);outline-offset:1px;background:var(--jade-soft);}
+      .chipbtn.evsel[aria-pressed="true"]{outline-color:var(--red);background:var(--red-soft);}
+      .pinchip{display:inline-flex;align-items:center;gap:4px;min-height:32px;border:1.5px solid var(--bronze);background:var(--bronze-soft);color:var(--ink);border-radius:999px;padding:2px 4px 2px 9px;font-size:12px;font-weight:700;}
+      .pinchip button{min-height:26px;min-width:26px;border:none;background:transparent;font-size:14px;color:var(--red);padding:0 3px;}
+      .boardpins{flex:1 1 auto;min-height:0;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;}
+      .pinpop{animation:pinpop .35s cubic-bezier(.2,2,.4,1) both;}
+      @keyframes pinpop{from{transform:scale(.4);}to{transform:scale(1);}}
+
+      /* ---------- tabs ---------- */
+      .tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;}
+      .tabbar button{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;font-weight:900;font-size:14px;padding:5px 2px;min-height:50px;display:flex;flex-direction:column;align-items:center;line-height:1.15;}
+      .tabbar button .n{font-family:"Space Mono",monospace;font-size:9.5px;color:var(--ink2);font-weight:700;}
+      .tabbar button[aria-selected="true"]{background:var(--bronze-soft);border-color:var(--bronze);box-shadow:0 3px 0 var(--bronze);}
+      .tabbar button.accuse{border-color:var(--red);color:var(--red);}
+      .tabbar button.accuse[aria-selected="true"]{background:var(--red-soft);box-shadow:0 3px 0 var(--red);}
+
+      /* ---------- verdict ---------- */
+      .verdictbox{text-align:center;padding:14px;position:relative;}
+      .stamp{display:inline-block;font-family:"DotGothic16",sans-serif;font-size:32px;letter-spacing:.14em;color:var(--red);border:4px solid var(--red);border-radius:10px;padding:2px 14px 5px;transform:rotate(-6deg);margin:2px 0 6px;}
+      .stamp.ok{animation:stampin .38s cubic-bezier(.2,2.2,.4,1) both;}
+      @keyframes stampin{from{transform:rotate(-6deg) scale(2.6);opacity:0;}to{transform:rotate(-6deg) scale(1);opacity:1;}}
+      .grade{font-family:"DotGothic16",sans-serif;font-size:56px;line-height:1;color:var(--bronze);}
+      .scoregrid{display:grid;grid-template-columns:1fr auto;gap:3px 12px;text-align:left;max-width:330px;margin:8px auto;font-size:13.5px;}
+      .scoregrid .v{font-family:"Space Mono",monospace;font-weight:700;text-align:right;}
+      .scoregrid .total{border-top:2px solid var(--line);padding-top:4px;font-weight:900;}
+
+      /* ---------- impact / drama / fly ---------- */
+      #impact{position:fixed;inset:0;z-index:70;display:none;place-items:center;pointer-events:none;}
+      #impact.show{display:grid;}
+      #impact .word{font-family:"DotGothic16",sans-serif;font-size:min(24vw,110px);color:var(--red);-webkit-text-stroke:2px var(--ink);text-shadow:5px 5px 0 var(--ink);transform:rotate(-8deg);animation:impactpop .8s cubic-bezier(.2,2,.3,1) both;}
+      #impact .word.jade{color:var(--jade);}
+      @keyframes impactpop{0%{transform:rotate(-8deg) scale(.2);opacity:0;}25%{transform:rotate(-8deg) scale(1.25);opacity:1;}45%{transform:rotate(-8deg) scale(1);}80%{opacity:1;}100%{transform:rotate(-8deg) scale(1.05);opacity:0;}}
+      #drama{position:fixed;inset:0;z-index:65;display:none;background:var(--bg2);}
+      #drama.show{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+      #drama .bar{position:absolute;left:0;right:0;height:11vh;background:#000;}
+      #drama .bar.top{top:0;} #drama .bar.bot{bottom:0;}
+      #drama.frozen .dface{filter:saturate(.4) contrast(1.15);}
+      #drama .point{font-family:"DotGothic16",sans-serif;font-size:min(20vw,84px);color:var(--red);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink);transform:rotate(-6deg);}
+      #drama .dname{font-weight:900;font-size:20px;letter-spacing:.1em;}
+      .flychip{position:fixed;z-index:80;background:var(--panel);border:2px solid var(--bronze);border-radius:999px;padding:5px 12px;font-weight:900;font-size:13px;box-shadow:var(--shadow);pointer-events:none;white-space:nowrap;}
+      /* ---------- screen entrance & idle life ---------- */
+      .screen{animation:screenin .26s ease both;}
+      @keyframes screenin{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:none;}}
+      .stage .facebox{animation:breathe 3.4s ease-in-out infinite;}
+      @keyframes breathe{0%,100%{transform:translateY(0);}50%{transform:translateY(-2.5px);}}
+      .bubble .speech{animation:speechin .3s ease both;}
+      @keyframes speechin{from{opacity:.4;transform:scale(.985);}to{opacity:1;transform:scale(1);}}
+      .hero{position:relative;}
+      .hero::after{content:"";position:absolute;top:-6px;right:2px;width:86px;height:86px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(233,185,73,.5) 0%,rgba(233,185,73,.16) 42%,transparent 68%);animation:lampflk 3.1s ease-in-out infinite;}
+      @keyframes lampflk{0%,100%{opacity:.75;transform:scale(1);}38%{opacity:1;transform:scale(1.07);}57%{opacity:.6;}74%{opacity:.95;transform:scale(1.03);}}
+
+      /* ---------- per-suspect lie tells (beyond sweat) ---------- */
+      .facebox .ear,.facebox .nose,.facebox .bell{transform-box:fill-box;}
+      .face-bakeneko.expr-nervous .ear-l,.face-tamamo.expr-nervous .ear-l{transform-origin:50% 100%;animation:eartwL 1.5s ease-in-out infinite;}
+      .face-bakeneko.expr-nervous .ear-r,.face-tamamo.expr-nervous .ear-r{transform-origin:50% 100%;animation:eartwR 1.5s ease-in-out infinite .18s;}
+      .face-tamamo.expr-nervous .ear-l,.face-tamamo.expr-nervous .ear-r{animation-duration:2.4s;}
+      @keyframes eartwL{0%,72%,100%{transform:rotate(0);}78%{transform:rotate(-11deg);}84%{transform:rotate(3deg);}90%{transform:rotate(-7deg);}}
+      @keyframes eartwR{0%,72%,100%{transform:rotate(0);}78%{transform:rotate(11deg);}84%{transform:rotate(-3deg);}90%{transform:rotate(7deg);}}
+      .face-bakeneko.expr-nervous .bell{transform-origin:50% 0%;animation:bellshake .45s ease-in-out infinite;}
+      @keyframes bellshake{0%,100%{transform:rotate(-9deg);}50%{transform:rotate(9deg);}}
+      .face-tengu.expr-nervous .nose{transform-origin:50% 15%;animation:nosewig .38s ease-in-out infinite;}
+      @keyframes nosewig{0%,100%{transform:rotate(-4deg);}50%{transform:rotate(4deg);}}
+      .face-kappa.expr-nervous .dishwater{transform-box:fill-box;transform-origin:50% 50%;animation:slosh .8s ease-in-out infinite;}
+      @keyframes slosh{0%,100%{transform:rotate(-5deg) translateX(-1px);}50%{transform:rotate(5deg) translateX(1px);}}
+      .face-oni.expr-nervous svg{animation:headtremble .16s linear infinite;}
+      @keyframes headtremble{0%{transform:translate(0,0);}25%{transform:translate(.7px,-.5px);}50%{transform:translate(-.7px,.4px);}75%{transform:translate(.5px,.6px);}100%{transform:translate(0,0);}}
+
+      /* ---------- particle canvas ---------- */
+      #fx{position:fixed;inset:0;z-index:90;pointer-events:none;}
+
+      /* ---------- nightfall intro ---------- */
+      #intro{position:fixed;inset:0;z-index:100;background:#07080a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;transition:transform .7s cubic-bezier(.6,0,.3,1),opacity .7s ease;}
+      #intro.lift{transform:translateY(-102%);opacity:.4;pointer-events:none;}
+      #intro .moon{position:absolute;top:9%;right:11%;width:64px;height:64px;border-radius:50%;background:#e8e2cc;box-shadow:0 0 44px 12px rgba(232,226,204,.35);animation:moonin 1.2s ease both;}
+      @keyframes moonin{from{opacity:0;transform:translateY(-16px);}to{opacity:1;transform:none;}}
+      #intro .lampglow{position:absolute;left:50%;top:44%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,86,.5) 0%,rgba(255,196,86,.14) 45%,transparent 70%);animation:lampin 1.1s ease both, lampflk 2.6s ease-in-out 1.1s infinite;}
+      @keyframes lampin{from{opacity:0;transform:scale(.3);}to{opacity:1;transform:scale(1);}}
+      #intro .intitle{position:relative;font-size:clamp(38px,11vw,58px);font-weight:900;letter-spacing:.22em;color:#f0e7cf;text-shadow:0 0 22px rgba(255,196,86,.55);animation:titlein .9s ease .25s both;}
+      #intro .insub{position:relative;font-size:12px;letter-spacing:.34em;color:#b9ac8f;animation:titlein .9s ease .5s both;}
+      @keyframes titlein{from{opacity:0;letter-spacing:.5em;transform:translateY(10px);}to{opacity:1;}}
+      #intro .inhint{position:relative;margin-top:14px;font-size:12.5px;color:#9a917c;animation:hintpulse 1.6s ease-in-out infinite;}
+      @keyframes hintpulse{0%,100%{opacity:.45;}50%{opacity:1;}}
+
+      /* ---------- lamp wipe (case open) ---------- */
+      #wipe{position:fixed;inset:0;z-index:95;pointer-events:none;opacity:0;transition:opacity .34s ease;}
+      #wipe.dim{opacity:1;background:radial-gradient(circle 130px at var(--wx,50%) var(--wy,50%),rgba(255,196,86,.30),rgba(8,9,7,.98) 150px);}
+      #wipe.lit{opacity:0;background:radial-gradient(circle 320px at 50% 40%,rgba(255,196,86,.16),transparent 340px);transition:opacity .5s ease;}
+
+      /* ---------- verdict ceremony ---------- */
+      .scoregrid .pre{opacity:0;}
+      .scoregrid .pop{animation:rowpop .4s cubic-bezier(.2,1.8,.4,1) both;}
+      @keyframes rowpop{from{opacity:0;transform:translateY(12px) scale(.9);}to{opacity:1;transform:none;}}
+      .grade{display:inline-block;border:4px solid var(--bronze);border-radius:10px;padding:0 16px 4px;background:var(--panel);box-shadow:var(--shadow);}
+      .grade.pre{opacity:0;}
+      .grade.land{animation:gradeland .5s cubic-bezier(.2,2.2,.4,1) both;}
+      @keyframes gradeland{0%{transform:rotate(-20deg) scale(3.1);opacity:0;}55%{transform:rotate(-4deg) scale(.94);opacity:1;}75%{transform:rotate(-7deg) scale(1.04);}100%{transform:rotate(-6deg) scale(1);opacity:1;}}
+      .grade.set{transform:rotate(-6deg);}
+      .verdictbox.shake{animation:vshake .4s ease;}
+      @keyframes vshake{0%,100%{transform:translate(0,0);}20%{transform:translate(-4px,2px);}45%{transform:translate(4px,-2px);}70%{transform:translate(-2px,-1px);}}
+      .skipbtn{margin-top:8px;min-height:36px;}
+
+      @media (prefers-reduced-motion: reduce){
+        #impact .word,.stamp.ok,.cluepop,.pinpop,.expr-shock,.screen,.stage .facebox,.bubble .speech,.hero::after,#intro .moon,#intro .lampglow,#intro .intitle,#intro .insub,#intro .inhint,.scoregrid .pop,.grade.land,.verdictbox.shake{animation:none !important;}
+        .expr-nervous .pupils,.expr-nervous .sweat,.face-bakeneko.expr-nervous .ear-l,.face-bakeneko.expr-nervous .ear-r,.face-tamamo.expr-nervous .ear-l,.face-tamamo.expr-nervous .ear-r,.face-bakeneko.expr-nervous .bell,.face-tengu.expr-nervous .nose,.face-kappa.expr-nervous .dishwater,.face-oni.expr-nervous svg{animation:none !important;}
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topstrip">
+      <div class="topstrip-in">
+        <div class="seal" aria-hidden="true">夜</div>
+        <div>
+          <h1 id="apptitle">玉降夜案</h1>
+          <div class="sub dot" id="appsub">JADEFALL NIGHT DETECTIVE</div>
+        </div>
+        <div class="spacer"></div>
+        <button class="iconbtn" id="langbtn" type="button" aria-expanded="false">🌐 <span id="langcur">繁中</span></button>
+        <button class="iconbtn" id="soundbtn" type="button" aria-pressed="true">音 ON</button>
+      </div>
+      <div class="langrow" id="langrow" role="group" aria-label="Language">
+        <button type="button" data-lang="zh">繁體中文</button>
+        <button type="button" data-lang="en">English</button>
+        <button type="button" data-lang="ja">日本語</button>
+        <button type="button" data-lang="ko">한국어</button>
+      </div>
+    </header>
+    <main id="app"></main>
+    <div id="impact" aria-hidden="true"><div class="word" id="impactword">カチッ</div></div>
+    <div id="drama" aria-hidden="true"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="wipe" aria-hidden="true"></div>
+    <div id="intro" aria-hidden="true"><div class="moon"></div><div class="lampglow"></div><div class="intitle dot" id="introtitle">玉降夜案</div><div class="insub dot" id="introsub">JADEFALL NIGHT DETECTIVE</div><div class="inhint" id="introhint"></div></div>
+
+    <script>
+    "use strict";
+    /* ================= ROSTER (4 languages) ================= */
+    var ROSTER = {
+      tengu:{ kanji:"天",
+        name:{zh:"烏天狗・疾風丸", en:"Karasu Tengu · Shippu", ja:"烏天狗・疾風丸", ko:"가라텐구·싯푸마루"},
+        kind:{zh:"天狗", en:"Tengu", ja:"天狗", ko:"텐구"},
+        trait:{zh:"守山門的風使，驕傲，說話不留情面。", en:"Prideful wind-keeper of the mountain gate; blunt to a fault.", ja:"山門を守る風の使い。誇り高く、物言いは辛辣。", ko:"산문을 지키는 바람의 사자. 자존심이 세고 말이 거침없다."} },
+      kappa:{ kanji:"河",
+        name:{zh:"河童・淵三", en:"Kappa · Enzo", ja:"河童・淵三", ko:"갓파·엔조"},
+        kind:{zh:"河童", en:"Kappa", ja:"河童", ko:"갓파"},
+        trait:{zh:"住流波澤，誠實但善忘，頭頂水碟不離身。", en:"Honest, forgetful river spirit; never without his head-dish.", ja:"流波の沢の住人。正直だが物忘れが激しく、頭の皿が命。", ko:"유파택의 주민. 정직하지만 잘 잊고, 머리 접시가 생명줄이다."} },
+      tamamo:{ kanji:"狐",
+        name:{zh:"玉藻前・九重", en:"Tamamo-no-Mae · Kokonoe", ja:"玉藻前・九重", ko:"타마모노마에·코코노에"},
+        kind:{zh:"九尾狐", en:"Nine-tailed Fox", ja:"九尾の狐", ko:"구미호"},
+        trait:{zh:"優雅多智，笑裏藏針，沒人猜得透她。", en:"Elegant and unreadable; every smile hides a second meaning.", ja:"優雅で多智、笑顔の裏に針を隠す。誰にも読めない。", ko:"우아하고 지략이 깊다. 미소 뒤에 바늘을 숨긴, 읽을 수 없는 존재."} },
+      bakeneko:{ kanji:"猫",
+        name:{zh:"化貓・小鈴", en:"Bakeneko · Suzu", ja:"化け猫・小鈴", ko:"바케네코·스즈"},
+        kind:{zh:"化貓", en:"Bakeneko", ja:"化け猫", ko:"바케네코"},
+        trait:{zh:"夜行貓靈，頸掛金鈴，腳步輕得沒有聲音。", en:"Night-walking cat spirit with a gold bell; her steps make no sound.", ja:"夜歩く猫の霊。首には金の鈴、足音はまったくしない。", ko:"밤에 걷는 고양이 령. 목에는 금방울, 발소리가 전혀 없다."} },
+      oni:{ kanji:"鬼",
+        name:{zh:"赤鬼・鐵丸", en:"Red Oni · Tetsumaru", ja:"赤鬼・鉄丸", ko:"아카오니·테츠마루"},
+        kind:{zh:"鬼", en:"Oni", ja:"鬼", ko:"오니"},
+        trait:{zh:"力大無窮，心直口快，夜裏負責巡更。", en:"Immensely strong, painfully honest; walks the night patrol.", ja:"怪力で思ったことをすぐ口にする。夜の見回り役。", ko:"괴력에 생각한 대로 말하는 성격. 밤 순찰을 맡는다."} }
+    };
+
+    /* ================= CASE 1 ================= */
+    var CASE1 = {
+      id:"case1", no:{zh:"第壱案", en:"CASE 1", ja:"第壱の案", ko:"제1안"},
+      title:{zh:"沉玉井", en:"The Sunken Jade Well", ja:"沈み玉の井戸", ko:"가라앉은 옥의 우물"},
+      place:{zh:"流波澤 · 鎮夜祠", en:"Flowing Wave Marsh · Night-Ward Shrine", ja:"流波の沢・鎮夜祠", ko:"유파택·진야 사당"},
+      one:{zh:"子時，鎮夜玉離座沉井——祠門無損，偷玉者沒有留下腳步聲。",
+           en:"At midnight the Night-Ward Jade sank in the well — the shrine door is unmarked, and the thief made no footstep sound.",
+           ja:"子の刻、鎮夜玉が座を離れ井戸に沈んだ——祠の門に傷はなく、盗人の足音もなかった。",
+           ko:"자시, 진야옥이 자리를 떠나 우물에 가라앉았다——사당 문은 멀쩡하고, 도둑의 발소리도 없었다."},
+      difficulty:{zh:"入門", en:"Starter", ja:"入門", ko:"입문"},
+      culprit:"bakeneko", decisive:"gold-dust",
+      reveal:{zh:"小鈴取玉，只為取回壓在玉座下的亡母金鈴——她打算天亮前把玉放回，卻在井邊失了手。門鎖無損、泥印是肉球、紅繩沾著她頸鈴的金粉：三件事，只指向一隻無聲的貓。",
+              en:"Suzu took the jade only to free her late mother's gold bell, pinned beneath the seat — she meant to return it before dawn, but fumbled at the well. An intact lock, paw-pad prints, and bell gold-dust on the cord: three facts, one silent cat.",
+              ja:"小鈴が玉を取ったのは、玉座の下に押さえられた亡き母の金の鈴を取り戻すため——夜明け前に戻すつもりが、井戸で取り落とした。壊れていない錠、肉球の足跡、紐についた鈴の金粉。三つの事実は、音のない一匹の猫だけを指す。",
+              ko:"스즈가 옥을 가져간 건 옥좌 아래 눌린 돌아가신 어머니의 금방울을 되찾기 위해서였다——새벽 전에 돌려놓으려다 우물가에서 떨어뜨린 것. 멀쩡한 자물쇠, 육구 발자국, 끈에 묻은 방울 금가루. 세 가지 사실은 소리 없는 고양이 하나만을 가리킨다."},
+      suspects:["bakeneko","tengu","kappa","oni","tamamo"],
+      scenes:[
+        { id:"seat", clue:"seat-scratches",
+          name:{zh:"祠堂玉座", en:"The Jade Seat", ja:"祠堂の玉座", ko:"사당의 옥좌"},
+          desc:{zh:"玉座空著，座沿有細痕。", en:"The seat is empty, its rim scratched.", ja:"玉座は空で、縁に細い傷がある。", ko:"옥좌는 비었고 가장자리에 가는 흠집이 있다."} },
+        { id:"well", clue:"paw-prints",
+          name:{zh:"後院古井", en:"The Old Well", ja:"裏庭の古井戸", ko:"뒤뜰의 옛 우물"},
+          desc:{zh:"井欄濕滑，泥地有印。", en:"The well curb is slick; the mud holds prints.", ja:"井戸の縁は濡れ、泥に跡が残る。", ko:"우물 턱은 젖어 있고 진흙에 자국이 남았다."} },
+        { id:"gate", clue:"gold-dust",
+          name:{zh:"祠前石燈", en:"The Stone Lantern", ja:"祠前の石灯籠", ko:"사당 앞 석등"},
+          desc:{zh:"燈下垂著一截斷紅繩。", en:"A snapped red cord hangs by the lantern.", ja:"灯籠の下に切れた赤い紐が垂れている。", ko:"석등 아래 끊어진 붉은 끈이 늘어져 있다."} }
+      ],
+      clues:{
+        "seat-scratches":{ type:"scene", about:"bakeneko",
+          title:{zh:"玉座爪痕", en:"Seat Claw-Marks", ja:"玉座の爪痕", ko:"옥좌의 발톱 자국"},
+          one:{zh:"座沿爪痕細而淺，是小型靈的爪，不是鬼的巨掌。", en:"Fine, shallow claw-marks — a small spirit's claws, not an oni's great hand.", ja:"細く浅い爪痕——小さな霊の爪で、鬼の巨掌ではない。", ko:"가늘고 얕은 발톱 자국——작은 령의 발톱이지, 오니의 거대한 손이 아니다."} },
+        "paw-prints":{ type:"scene", about:"bakeneko",
+          title:{zh:"肉球泥印", en:"Paw-Pad Prints", ja:"肉球の足跡", ko:"육구 발자국"},
+          one:{zh:"泥印只有肉球沒有腳趾，一路向井，來回各一串。", en:"Pad prints with no toes, running to the well and back.", ja:"指のない肉球の跡が、井戸へ往復している。", ko:"발가락 없는 육구 자국이 우물까지 왕복으로 이어진다."} },
+        "gold-dust":{ type:"scene", about:"bakeneko", decisive:true,
+          title:{zh:"鈴粉紅繩", en:"Bell-Dust Cord", ja:"鈴粉の赤紐", ko:"방울 가루 붉은 끈"},
+          one:{zh:"斷繩沾滿金粉——與小鈴頸上金鈴的粉，一模一樣。", en:"The snapped cord is coated in gold dust — an exact match for the bell at Suzu's neck.", ja:"切れた紐に金の粉——小鈴の首の金鈴の粉と完全に一致。", ko:"끊어진 끈에 묻은 금가루——스즈 목의 금방울 가루와 완전히 일치한다."} },
+        "bell-sound":{ type:"talk", about:"bakeneko",
+          title:{zh:"子時鈴聲", en:"The Midnight Bell", ja:"子の刻の鈴の音", ko:"자시의 방울 소리"},
+          one:{zh:"疾風丸作證：子時祠後有鈴聲，由祠堂移向古井。", en:"Shippu testifies: at midnight a bell sounded behind the shrine, moving from hall to well.", ja:"疾風丸の証言：子の刻、祠の裏で鈴の音が本堂から井戸へ移った。", ko:"싯푸마루의 증언: 자시, 사당 뒤에서 방울 소리가 본당에서 우물 쪽으로 옮겨 갔다."} },
+        "jade-lore":{ type:"talk", about:"bakeneko",
+          title:{zh:"打聽鎮夜玉", en:"Asking About the Jade", ja:"鎮夜玉への探り", ko:"진야옥을 캐묻다"},
+          one:{zh:"九重作證：小鈴連日打聽玉座下壓著什麼。", en:"Kokonoe testifies: for days Suzu kept asking what was pinned beneath the jade seat.", ja:"九重の証言：小鈴は連日、玉座の下に何が押さえられているか探っていた。", ko:"코코노에의 증언: 스즈는 며칠째 옥좌 아래에 무엇이 눌려 있는지 캐물었다."} },
+        "lock-intact":{ type:"talk", about:"bakeneko",
+          title:{zh:"門鎖無損", en:"The Intact Lock", ja:"無傷の錠", ko:"멀쩡한 자물쇠"},
+          one:{zh:"鐵丸作證：祠門鎖與門閂整夜無損，無人破門。", en:"Tetsumaru testifies: the shrine lock and bolt were untouched all night — nobody forced the door.", ja:"鉄丸の証言：祠の錠も閂も一晩中無傷。誰も扉を破っていない。", ko:"테츠마루의 증언: 사당 자물쇠와 빗장은 밤새 멀쩡했다. 아무도 문을 부수지 않았다."} },
+        "kappa-hand":{ type:"talk", about:"kappa",
+          title:{zh:"井欄濕手印", en:"Wet Handprint", ja:"井戸の濡れ手形", ko:"우물의 젖은 손자국"},
+          one:{zh:"淵三承認：他夜裏到井邊添頭碟水，留下濕手印。", en:"Enzo admits: he came to the well at night to refill his head-dish, leaving the wet handprint.", ja:"淵三は認めた：夜、頭の皿の水を汲みに井戸へ来て、濡れ手形を残した。", ko:"엔조는 인정했다: 밤에 머리 접시 물을 채우러 우물에 와 젖은 손자국을 남겼다."} },
+        "window-feather":{ type:"talk", about:"tengu",
+          title:{zh:"窗邊烏羽", en:"Crow Feather", ja:"窓辺の烏羽", ko:"창가의 까마귀 깃털"},
+          one:{zh:"疾風丸承認：他子時前在窗邊棲過，烏羽是他留下的。", en:"Shippu admits: he perched at the window before midnight — the crow feather is his.", ja:"疾風丸は認めた：子の刻前に窓辺に止まった。烏羽は彼のもの。", ko:"싯푸마루는 인정했다: 자시 전에 창가에 앉았다. 까마귀 깃털은 그의 것이다."} }
+      },
+      interviews:{
+        bakeneko:[
+          { tense:false,
+            q:{zh:"子時你在哪裏？", en:"Where were you at midnight?", ja:"子の刻、どこにいた？", ko:"자시에 어디 있었나?"},
+            a:{zh:"「在祠後的老梅樹上睡覺，睡得很沉，什麼都沒聽見。」", en:"“Asleep in the old plum tree behind the shrine. Sound asleep — heard nothing.”", ja:"「祠の裏の老梅の上で寝てた。ぐっすりで、何も聞いてない。」", ko:"“사당 뒤 늙은 매화나무 위에서 잤어. 푹 자서 아무것도 못 들었어.”"} },
+          { tense:true,
+            q:{zh:"你頸上的金鈴，哪裏來的？", en:"Where did your gold bell come from?", ja:"首の金鈴はどこで？", ko:"목의 금방울은 어디서 났나?"},
+            a:{zh:"「是新換的鈴，自己攢玉屑買的——舊鈴早就不見了。」她答得太快。", en:"“A new bell, bought with saved jade dust — the old one is long gone.” She answers too quickly.", ja:"「新しい鈴。玉屑を貯めて買ったの——古い鈴はずっと前に失くした。」答えが速すぎる。", ko:"“새 방울이야. 옥 부스러기를 모아 샀어——옛 방울은 진작 잃어버렸어.” 대답이 너무 빠르다."} },
+          { tense:true,
+            q:{zh:"你認得玉座下的東西嗎？", en:"Do you know what lies beneath the jade seat?", ja:"玉座の下のものを知っている？", ko:"옥좌 아래의 물건을 아나?"},
+            a:{zh:"「……不知道。玉座是禁地，我從不靠近。」她的鈴輕輕響了一聲。", en:"“…No. The seat is forbidden ground; I never go near it.” Her bell gives a faint ring.", ja:"「……知らない。玉座は禁地、近づいたことない。」彼女の鈴がかすかに鳴った。", ko:"“…몰라. 옥좌는 금지 구역, 가까이 간 적 없어.” 그녀의 방울이 희미하게 울렸다."} }
+        ],
+        tengu:[
+          { tense:false, clue:"bell-sound",
+            q:{zh:"子時你聽見什麼？", en:"What did you hear at midnight?", ja:"子の刻、何を聞いた？", ko:"자시에 무엇을 들었나?"},
+            a:{zh:"「鈴聲。由祠堂一路響到古井，又靜了——風裏帶鈴聲，騙不了我的耳朵。」", en:"“A bell. From the hall all the way to the well, then silence. Wind carries bells; my ears are never fooled.”", ja:"「鈴の音。本堂から井戸まで響いて、止んだ。風に乗る鈴の音は、この耳を欺けん。」", ko:"“방울 소리. 본당에서 우물까지 울리다 멎었지. 바람에 실린 방울 소리는 이 귀를 못 속여.”"} },
+          { tense:false, clue:"window-feather",
+            q:{zh:"窗邊的烏羽是你的？", en:"Is the crow feather by the window yours?", ja:"窓辺の烏羽はお前のものか？", ko:"창가의 까마귀 깃털은 네 것인가?"},
+            a:{zh:"「是我的。子時前我在窗邊棲了一會兒，之後整夜在山門值夜。」", en:"“Mine. I perched at the window before midnight, then kept the mountain gate all night.”", ja:"「俺のだ。子の刻前に窓辺に止まり、その後は一晩中山門の番をした。」", ko:"“내 거야. 자시 전에 창가에 앉았고, 그 뒤엔 밤새 산문을 지켰다.”"} },
+          { tense:false,
+            q:{zh:"誰能無聲進祠？", en:"Who could enter the shrine silently?", ja:"音もなく祠に入れるのは誰だ？", ko:"소리 없이 사당에 들어갈 수 있는 건 누구인가?"},
+            a:{zh:"「飛的、游的、踏肉球的——反正不是踩著木屐的鬼。」", en:"“Things that fly, swim, or walk on paw-pads. Not an oni in wooden clogs, anyway.”", ja:"「飛ぶ者、泳ぐ者、肉球で歩く者——下駄の鬼ではないな。」", ko:"“나는 자, 헤엄치는 자, 육구로 걷는 자——나막신 신은 오니는 아니지.”"} }
+        ],
+        kappa:[
+          { tense:false, clue:"kappa-hand",
+            q:{zh:"井欄的濕手印是你的？", en:"Is the wet handprint on the well yours?", ja:"井戸の濡れ手形はお前のものか？", ko:"우물의 젖은 손자국은 네 것인가?"},
+            a:{zh:"「是我的！頭碟乾了會頭暈，我半夜來添水——但我沒碰過玉，我發誓。」", en:"“Mine! A dry dish makes me dizzy, so I came for water — but I never touched the jade, I swear.”", ja:"「僕のだ！皿が乾くと目まいがするから水を汲みに来た——でも玉には触ってない、誓うよ。」", ko:"“내 거야! 접시가 마르면 어지러워서 물을 채우러 왔어——하지만 옥은 만진 적 없어, 맹세해.”"} },
+          { tense:false,
+            q:{zh:"井水有異樣嗎？", en:"Was the well water strange?", ja:"井戸の水に異変は？", ko:"우물물에 이상은 없었나?"},
+            a:{zh:"「子時過後，井底有綠光一閃——像玉沉了下去。我怕，沒敢撈。」", en:"“After midnight a green light flashed at the bottom — like jade sinking. I was scared; I didn't fish it out.”", ja:"「子の刻過ぎ、井戸の底で緑の光が瞬いた——玉が沈むようだった。怖くて、拾えなかった。」", ko:"“자시가 지나자 우물 바닥에서 초록빛이 번쩍였어——옥이 가라앉는 것 같았지. 무서워서 건지지 못했어.”"} },
+          { tense:false,
+            q:{zh:"你看見誰經過井邊？", en:"Did you see anyone pass the well?", ja:"井戸のそばを通った者を見たか？", ko:"우물가를 지나는 걸 봤나?"},
+            a:{zh:"「黑影一閃，沒有腳步聲，只有……很輕的鈴聲。」", en:"“A shadow flashed past. No footsteps — only a very faint bell.”", ja:"「黒い影がよぎった。足音はなくて……かすかな鈴の音だけ。」", ko:"“검은 그림자가 스쳤어. 발소리는 없고……아주 희미한 방울 소리만.”"} }
+        ],
+        oni:[
+          { tense:false, clue:"lock-intact",
+            q:{zh:"祠門整夜如何？", en:"How was the shrine door all night?", ja:"祠の門は一晩中どうだった？", ko:"사당 문은 밤새 어땠나?"},
+            a:{zh:"「鎖好好的，門閂好好的。我巡了三趟，誰破門我第一個知道。」", en:"“Lock fine, bolt fine. I patrolled three rounds — if anyone had forced that door, I'd know first.”", ja:"「錠も閂も無事だ。見回りは三度、扉を破る者がいれば真っ先に気づく。」", ko:"“자물쇠도 빗장도 멀쩡해. 순찰을 세 번 돌았으니, 문 부수는 자가 있었다면 내가 제일 먼저 알았을 거야.”"} },
+          { tense:false,
+            q:{zh:"你的巨掌能留下細爪痕嗎？", en:"Could your great hand leave fine claw-marks?", ja:"お前の巨掌で細い爪痕がつくか？", ko:"네 거대한 손으로 가는 발톱 자국을 낼 수 있나?"},
+            a:{zh:"「我一掌下去，玉座都碎。細痕？那是小東西的爪。」", en:"“One slap from me and the seat itself breaks. Fine marks? Those are a small thing's claws.”", ja:"「俺の一撃で玉座ごと砕ける。細い痕？あれは小さな者の爪だ。」", ko:"“내 한 방이면 옥좌째 부서져. 가는 자국? 그건 작은 것의 발톱이야.”"} },
+          { tense:false,
+            q:{zh:"子時你在哪裏？", en:"Where were you at midnight?", ja:"子の刻、どこにいた？", ko:"자시에 어디 있었나?"},
+            a:{zh:"「山門外打盹——疾風丸可以作證，他整夜在門樓上。」", en:"“Dozing outside the mountain gate — Shippu can vouch; he was on the gate tower all night.”", ja:"「山門の外でうたた寝——疾風丸が証人だ。奴は一晩中門楼にいた。」", ko:"“산문 밖에서 졸았어——싯푸마루가 증인이야. 그는 밤새 문루에 있었다고.”"} }
+        ],
+        tamamo:[
+          { tense:false, clue:"jade-lore",
+            q:{zh:"小鈴近日可有異樣？", en:"Has Suzu acted strangely lately?", ja:"小鈴に近頃おかしな様子は？", ko:"스즈가 요즘 이상한 행동을 했나?"},
+            a:{zh:"「她連日向祠祝打聽：玉座之下，到底壓著什麼。問得，可不像隨口。」", en:"“For days she pressed the shrine keeper: what exactly is pinned beneath the jade seat? Not idle curiosity.”", ja:"「彼女は連日、祠の神主に探っていたわ：玉座の下に、いったい何が押さえられているのか。ただの好奇心じゃない。」", ko:"“그녀는 며칠째 신주에게 캐물었어: 옥좌 아래에 도대체 무엇이 눌려 있는지. 단순한 호기심이 아니야.”"} },
+          { tense:false,
+            q:{zh:"子時你在哪裏？", en:"Where were you at midnight?", ja:"子の刻、どこにいた？", ko:"자시에 어디 있었나?"},
+            a:{zh:"「在澤邊梳我的九條尾巴。月光很好，淵三可以作證——他添水時見過我。」", en:"“Combing my nine tails by the marsh. Fine moonlight — Enzo saw me when he fetched his water.”", ja:"「沢のほとりで九本の尾を梳いていたわ。月が綺麗で——淵三が水汲みの時に私を見ている。」", ko:"“늪가에서 아홉 꼬리를 빗고 있었어. 달빛이 좋았지——엔조가 물 채우러 왔을 때 나를 봤어.”"} },
+          { tense:false,
+            q:{zh:"誰最想要鎮夜玉？", en:"Who wants the Night-Ward Jade most?", ja:"鎮夜玉を一番欲しがるのは誰？", ko:"진야옥을 가장 원하는 건 누구인가?"},
+            a:{zh:"「想要玉的人，不一定想要玉本身——可能只想要玉壓著的東西。」她笑而不答。", en:"“Whoever wants the jade may not want the jade — only what it pins down.” She smiles and says no more.", ja:"「玉を欲しがる者が欲しいのは、玉そのものとは限らない——玉が押さえているもの、かもしれない。」彼女は笑って、それ以上語らない。", ko:"“옥을 원하는 자가 원하는 건 옥 자체가 아닐 수 있어——옥이 누르고 있는 것일지도.” 그녀는 웃으며 더는 말하지 않는다."} }
+        ]
+      }
+    };
+
+    /* ================= CASE 2 ================= */
+    var CASE2 = {
+      id:"case2", no:{zh:"第貳案", en:"CASE 2", ja:"第貳の案", ko:"제2안"},
+      title:{zh:"天岩戶熄燈案", en:"The Lamp of Ama-no-Iwato", ja:"天岩戸の灯消え", ko:"아마노이와토 등불 소등 사건"},
+      place:{zh:"高天原 · 天岩戶", en:"Takamagahara · Ama-no-Iwato Cave", ja:"高天原・天岩戸", ko:"다카마가하라·아마노이와토"},
+      one:{zh:"丑時，天岩戶的長明燈無故熄滅——燈油未盡，洞門的影子封印鬆了一線。",
+           en:"In the ox hour the eternal lamp of Ama-no-Iwato went out — its oil unspent, the cave's shadow-seal loosened by a thread.",
+           ja:"丑の刻、天岩戸の常夜灯が消えた——油は尽きておらず、洞門の影の封印が一筋緩んだ。",
+           ko:"축시, 아마노이와토의 장명등이 꺼졌다——기름은 남아 있었고, 동문 그림자 봉인이 한 가닥 풀렸다."},
+      difficulty:{zh:"進階", en:"Advanced", ja:"上級", ko:"고급"},
+      culprit:"tengu", decisive:"feather-wick",
+      reveal:{zh:"疾風丸的祖傳羽扇在上次巡查時遺落洞中——取回羽扇必須熄燈避開影衛，他以天狗團風一扇滅燈。燈芯裏的黑羽、燈罩上的風紋、洞口的扇壓痕：風會說話，羽不會說謊。",
+              en:"Shippu's ancestral feather fan was left inside the cave at the last inspection — retrieving it meant dousing the lamp to slip past the shadow-wardens, so he fanned it out with tengu wind. A black feather in the wick, wind-marks on the shade, a fan's print at the mouth: wind talks, but feathers don't lie.",
+              ja:"疾風丸は前回の巡察で祖伝の羽扇を洞内に落とした——取り戻すには灯を消して影の番人をかわすしかなく、天狗の団風で灯を扇ぎ消した。灯芯の黒羽、灯罩の風紋、洞口の扇の圧痕。風は語るが、羽は嘘をつかない。",
+              ko:"싯푸마루는 지난 순찰 때 가보인 깃털 부채를 동굴 안에 떨어뜨렸다——되찾으려면 등불을 꺼 그림자 파수꾼을 피해야 했고, 텐구 부채바람으로 등불을 껐다. 심지의 검은 깃털, 등갓의 바람 무늬, 동굴 입구의 부채 자국. 바람은 말하지만, 깃털은 거짓말을 하지 않는다."},
+      suspects:["tengu","tamamo","oni","kappa","bakeneko"],
+      scenes:[
+        { id:"lamp", clue:"feather-wick",
+          name:{zh:"長明燈座", en:"The Eternal Lamp", ja:"常夜灯の台", ko:"장명등 받침"},
+          desc:{zh:"燈滅了，燈芯焦黑。", en:"The lamp is out, its wick charred.", ja:"灯は消え、灯芯は焦げている。", ko:"등불은 꺼졌고 심지는 그을었다."} },
+        { id:"mouth", clue:"fan-print",
+          name:{zh:"天岩戶洞口", en:"The Cave Mouth", ja:"天岩戸の洞口", ko:"아마노이와토 동굴 입구"},
+          desc:{zh:"洞口石面有新痕。", en:"Fresh marks score the cave-mouth stone.", ja:"洞口の石面に新しい痕がある。", ko:"동굴 입구 돌면에 새 자국이 있다."} },
+        { id:"path", clue:"wet-moss",
+          name:{zh:"下山石道", en:"The Stone Path Down", ja:"下山の石道", ko:"하산 돌길"},
+          desc:{zh:"石道苔痕凌亂。", en:"The moss on the path is scuffed.", ja:"石道の苔が乱れている。", ko:"돌길의 이끼가 흐트러져 있다."} }
+      ],
+      clues:{
+        "feather-wick":{ type:"scene", about:"tengu", decisive:true,
+          title:{zh:"燈芯黑羽", en:"Feather in the Wick", ja:"灯芯の黒羽", ko:"심지의 검은 깃털"},
+          one:{zh:"焦黑燈芯裏纏著一根烏天狗的黑羽，燒了一半。", en:"A half-burnt black crow-tengu feather is tangled in the charred wick.", ja:"焦げた灯芯に、半分焼けた烏天狗の黒羽が絡んでいる。", ko:"그을린 심지에 반쯤 탄 가라텐구의 검은 깃털이 엉켜 있다."} },
+        "fan-print":{ type:"scene", about:"tengu",
+          title:{zh:"扇壓石痕", en:"Fan Print in Stone", ja:"扇の圧痕", ko:"부채 자국"},
+          one:{zh:"洞口石面有一道弧形壓痕——是羽扇猛力一揮的落點。", en:"An arc-shaped print scores the stone — where a feather fan struck down hard.", ja:"石面の弧の圧痕——羽扇を強く振り下ろした跡。", ko:"돌면의 호 모양 자국——깃털 부채를 세게 내리친 자리다."} },
+        "wet-moss":{ type:"scene", about:"kappa",
+          title:{zh:"石道濕苔", en:"Wet Moss Prints", ja:"石道の濡れ苔", ko:"돌길의 젖은 이끼"},
+          one:{zh:"石道濕腳印向下山方向，是河童的蹼印，時辰在黃昏。", en:"Wet webbed prints lead downhill — a kappa's, made at dusk.", ja:"濡れた足跡は下山方向へ——河童の水かきの跡で、時刻は黄昏。", ko:"젖은 발자국은 하산 방향——갓파의 물갈퀴 자국으로, 시각은 황혼이다."} },
+        "wind-shade":{ type:"talk", about:"tengu",
+          title:{zh:"燈罩風紋", en:"Wind-Marked Shade", ja:"灯罩の風紋", ko:"등갓의 바람 무늬"},
+          one:{zh:"燈罩內側有螺旋風紋——燈是被定向的強風吹熄的。", en:"Spiral wind-marks line the shade's inside — the lamp was blown out by aimed, powerful wind.", ja:"灯罩の内側に螺旋の風紋——灯は狙い澄ました強風で吹き消された。", ko:"등갓 안쪽의 나선 바람 무늬——등불은 겨냥한 강풍에 꺼졌다."} },
+        "gust-heard":{ type:"talk", about:"tengu",
+          title:{zh:"丑時陣風", en:"The Ox-Hour Gust", ja:"丑の刻の突風", ko:"축시의 돌풍"},
+          one:{zh:"小鈴作證：丑時洞口有一陣無雨的怪風，只吹了一息。", en:"Suzu testifies: in the ox hour a rainless gust hit the cave mouth — one breath long.", ja:"小鈴の証言：丑の刻、洞口に雨のない突風。一息だけ吹いた。", ko:"스즈의 증언: 축시, 동굴 입구에 비 없는 돌풍이 한 호흡만 불었다."} },
+        "lost-fan":{ type:"talk", about:"tengu",
+          title:{zh:"遺落的羽扇", en:"The Lost Fan", ja:"落とした羽扇", ko:"잃어버린 깃털 부채"},
+          one:{zh:"鐵丸作證：上次巡查，疾風丸把祖傳羽扇遺落在洞中。", en:"Tetsumaru testifies: at the last inspection, Shippu left his ancestral feather fan inside the cave.", ja:"鉄丸の証言：前回の巡察で、疾風丸は祖伝の羽扇を洞内に落とした。", ko:"테츠마루의 증언: 지난 순찰 때 싯푸마루는 가보 깃털 부채를 동굴 안에 떨어뜨렸다."} },
+        "fox-ash":{ type:"talk", about:"tamamo",
+          title:{zh:"狐火灰燼", en:"Foxfire Ash", ja:"狐火の灰", ko:"여우불 재"},
+          one:{zh:"九重承認：她黃昏時在洞口留了一點狐火照明，灰是她的。", en:"Kokonoe admits: at dusk she lit foxfire at the cave mouth — the ash is hers.", ja:"九重は認めた：黄昏に洞口で狐火を灯した。灰は彼女のもの。", ko:"코코노에는 인정했다: 황혼에 동굴 입구에서 여우불을 밝혔다. 재는 그녀의 것이다."} },
+        "oni-palm":{ type:"talk", about:"oni",
+          title:{zh:"洞門鬼手印", en:"Oni Palm on the Door", ja:"洞門の鬼手形", ko:"동문의 오니 손자국"},
+          one:{zh:"鐵丸承認：他傍晚巡更推過洞門，手印是他的。", en:"Tetsumaru admits: on evening patrol he pushed the cave door — the palm print is his.", ja:"鉄丸は認めた：夕方の見回りで洞門を押した。手形は彼のもの。", ko:"테츠마루는 인정했다: 저녁 순찰 때 동문을 밀었다. 손자국은 그의 것이다."} }
+      },
+      interviews:{
+        tengu:[
+          { tense:false,
+            q:{zh:"丑時你在哪裏？", en:"Where were you in the ox hour?", ja:"丑の刻、どこにいた？", ko:"축시에 어디 있었나?"},
+            a:{zh:"「山門樓上值夜，整夜沒離開。風大，我還加固了門簾。」", en:"“On the gate tower, on watch, all night. The wind was up; I even secured the door curtain.”", ja:"「門楼で夜番、一晩中離れていない。風が強く、門の簾も締め直した。」", ko:"“문루에서 야간 당직, 밤새 떠나지 않았어. 바람이 세서 문 발도 단단히 맸지.”"} },
+          { tense:true,
+            q:{zh:"你的羽扇在哪裏？", en:"Where is your feather fan?", ja:"お前の羽扇はどこだ？", ko:"네 깃털 부채는 어디 있나?"},
+            a:{zh:"「……收在山門樓的箱底。祖傳之物，我從不離身攜帶。」他移開了視線。", en:"“…In a chest at the gate tower. An heirloom — I never carry it about.” His eyes slide away.", ja:"「……門楼の箱の底だ。祖伝の品、持ち歩きはしない。」彼は目を逸らした。", ko:"“…문루 상자 바닥에 있어. 가보라 들고 다니지 않아.” 그는 시선을 피했다."} },
+          { tense:false,
+            q:{zh:"什麼風能熄長明燈？", en:"What wind could douse the eternal lamp?", ja:"どんな風が常夜灯を消せる？", ko:"어떤 바람이 장명등을 끌 수 있나?"},
+            a:{zh:"「長明燈有防風罩。尋常山風熄不了——除非有人把風送進罩裏。」", en:"“The lamp has a wind-shield. Ordinary mountain wind can't douse it — unless someone sends wind inside the shield.”", ja:"「常夜灯には防風罩がある。並の山風では消えん——誰かが罩の中へ風を送り込まない限りな。」", ko:"“장명등엔 방풍갓이 있어. 보통 산바람으론 못 꺼——누군가 갓 안으로 바람을 보내지 않는 한.”"} }
+        ],
+        tamamo:[
+          { tense:false, clue:"fox-ash",
+            q:{zh:"洞口的狐火灰是你的？", en:"Is the foxfire ash at the cave mouth yours?", ja:"洞口の狐火の灰はあなたのもの？", ko:"동굴 입구의 여우불 재는 당신 것인가?"},
+            a:{zh:"「是我的。黃昏時借光讀了一會兒碑文——燈，是我走時還亮著的。」", en:"“Mine. At dusk I read the stele by its light — and the lamp was still burning when I left.”", ja:"「私のもの。黄昏にその光で碑文を読んだわ——灯は、私が去る時まだ灯っていた。」", ko:"“내 거야. 황혼에 그 빛으로 비문을 읽었어——등불은 내가 떠날 때 아직 켜져 있었다고.”"} },
+          { tense:false, clue:"wind-shade",
+            q:{zh:"燈罩裏的紋路是什麼？", en:"What are the marks inside the lamp shade?", ja:"灯罩の内側の紋は何？", ko:"등갓 안쪽의 무늬는 무엇인가?"},
+            a:{zh:"「螺旋風紋。我玩了八百年的風，一眼就認得——這燈，是被定向強風吹熄的。」", en:"“Spiral wind-marks. Eight hundred years among winds — I know them at a glance: this lamp was blown out by aimed wind.”", ja:"「螺旋の風紋。八百年風と遊んだ私には一目で分かる——この灯は、狙った強風で吹き消されたの。」", ko:"“나선 바람 무늬. 팔백 년 바람과 놀아 온 나에겐 한눈에 보여——이 등불은 겨냥한 강풍에 꺼진 거야.”"} },
+          { tense:false,
+            q:{zh:"誰有理由熄燈？", en:"Who would want the lamp out?", ja:"灯を消す理由があるのは誰？", ko:"등불을 끌 이유가 있는 건 누구인가?"},
+            a:{zh:"「燈一熄，影衛就看不見洞裏。想進洞取東西的人，最想要黑暗。」", en:"“With the lamp out, the shadow-wardens see nothing inside. Whoever wants to fetch something from the cave wants darkness most.”", ja:"「灯が消えれば、影の番人は洞内を見られない。洞に入って何かを取りたい者こそ、闇を欲しがる。」", ko:"“등불이 꺼지면 그림자 파수꾼은 동굴 안을 못 봐. 동굴에 들어가 무언가를 가져가려는 자가 어둠을 가장 원하지.”"} }
+        ],
+        oni:[
+          { tense:false, clue:"lost-fan",
+            q:{zh:"上次巡查天岩戶，發生過什麼？", en:"What happened at the last cave inspection?", ja:"前回の天岩戸巡察で何があった？", ko:"지난 아마노이와토 순찰 때 무슨 일이 있었나?"},
+            a:{zh:"「疾風丸把祖傳羽扇落在洞裏了。他求我別聲張，說會自己取回。」", en:"“Shippu left his ancestral feather fan inside. He begged me not to tell — said he'd fetch it back himself.”", ja:"「疾風丸が祖伝の羽扇を洞内に落とした。声を出すなと頼まれてな、自分で取り戻すと言っていた。」", ko:"“싯푸마루가 가보 깃털 부채를 동굴 안에 떨어뜨렸어. 말하지 말라고 부탁하더군, 자기가 되찾겠다고.”"} },
+          { tense:false, clue:"oni-palm",
+            q:{zh:"洞門的鬼手印是你的？", en:"Is the oni palm print on the cave door yours?", ja:"洞門の鬼手形はお前のものか？", ko:"동문의 오니 손자국은 네 것인가?"},
+            a:{zh:"「是我的。傍晚巡更，我推門確認封印——那時燈還亮著，亮得很穩。」", en:"“Mine. On evening patrol I pushed the door to check the seal — the lamp was burning steady then.”", ja:"「俺のだ。夕方の見回りで門を押して封印を確認した——その時灯は稳やかに燃えていた。」", ko:"“내 거야. 저녁 순찰 때 문을 밀어 봉인을 확인했지——그때 등불은 안정적으로 타고 있었다고.”"} },
+          { tense:false,
+            q:{zh:"丑時你在哪裏？", en:"Where were you in the ox hour?", ja:"丑の刻、どこにいた？", ko:"축시에 어디 있었나?"},
+            a:{zh:"「在山道下段巡更。丑時洞口起了一陣怪風，我的角都涼了。」", en:"“Patrolling the lower path. In the ox hour a strange gust came off the cave mouth — chilled my horns.”", ja:"「山道の下段を見回っていた。丑の刻、洞口から変な突風が来て、角まで冷えた。」", ko:"“산길 아래쪽을 순찰 중이었어. 축시에 동굴 입구에서 이상한 돌풍이 와서 뿔까지 서늘해졌다니까.”"} }
+        ],
+        kappa:[
+          { tense:false,
+            q:{zh:"石道的濕腳印是你的？", en:"Are the wet prints on the path yours?", ja:"石道の濡れ足跡はお前のものか？", ko:"돌길의 젖은 발자국은 네 것인가?"},
+            a:{zh:"「黃昏我送水上山，蹼印是我的。但丑時我在澤裏睡，九重可以作證。」", en:"“I carried water up at dusk — the webbed prints are mine. But in the ox hour I was asleep in the marsh; Kokonoe can vouch.”", ja:"「黄昏に水を運んだから、水かきの跡は僕のもの。でも丑の刻は沢で寝ていた。九重が証人だよ。」", ko:"“황혼에 물을 날랐으니 물갈퀴 자국은 내 거야. 하지만 축시엔 늪에서 잤어. 코코노에가 증인이야.”"} },
+          { tense:false,
+            q:{zh:"長明燈的燈油如何？", en:"How was the lamp's oil?", ja:"常夜灯の油はどうだった？", ko:"장명등의 기름은 어땠나?"},
+            a:{zh:"「我傍晚添過油，滿滿的。燈滅，絕不是油盡——是被人熄的。」", en:"“I filled it at dusk, brim-full. That lamp did not die of thirst — someone put it out.”", ja:"「夕方に油を満たしておいた。灯が消えたのは油切れじゃない——誰かに消されたんだ。」", ko:"“저녁에 기름을 가득 채워 뒀어. 등불이 꺼진 건 기름이 말라서가 아니야——누군가 끈 거야.”"} },
+          { tense:false,
+            q:{zh:"你聽見洞口的動靜嗎？", en:"Did you hear anything at the cave mouth?", ja:"洞口の物音を聞いたか？", ko:"동굴 입구의 소리를 들었나?"},
+            a:{zh:"「半夢半醒間，好像有扇東西『啪』地合上的聲音。一下，就沒了。」", en:"“Half-asleep, I thought I heard something snap shut — like a fan closing. Once, then nothing.”", ja:"「うとうとしながら、何かが『パタン』と閉じる音を聞いた気がする。一度きりで、もうなかった。」", ko:"“반쯤 잠든 채, 무언가 『탁』 닫히는 소리를 들은 것 같아. 한 번, 그게 다야.”"} }
+        ],
+        bakeneko:[
+          { tense:false, clue:"gust-heard",
+            q:{zh:"丑時你聽見什麼？", en:"What did you hear in the ox hour?", ja:"丑の刻、何を聞いた？", ko:"축시에 무엇을 들었나?"},
+            a:{zh:"「洞口有一陣怪風——沒有雨，草卻全倒向一邊。只吹了一息，像有人揮了什麼。」", en:"“A strange gust at the cave mouth — no rain, yet the grass all bent one way. One breath, like something being swung.”", ja:"「洞口に変な突風——雨もないのに草がみんな一方へ倒れた。一息だけ、何かを振ったみたいに。」", ko:"“동굴 입구에 이상한 돌풍——비는 없는데 풀이 전부 한쪽으로 눕더라. 한 호흡만, 무언가 휘두른 것처럼.”"} },
+          { tense:false,
+            q:{zh:"你能在黑暗裏進洞嗎？", en:"Could you enter the cave in darkness?", ja:"暗闇で洞に入れる？", ko:"어둠 속에서 동굴에 들어갈 수 있나?"},
+            a:{zh:"「貓在黑裏看得見，但我怕影衛。丑時我整夜在樹上，沒下過地。」", en:"“Cats see in the dark, but I fear the shadow-wardens. I stayed in my tree all night, never came down.”", ja:"「猫は暗闇でも見えるけど、影の番人が怖い。丑の刻は一晩中木の上、地面には降りてない。」", ko:"“고양이는 어둠에서도 보이지만, 그림자 파수꾼이 무서워. 축시엔 밤새 나무 위, 땅에 내려간 적 없어.”"} },
+          { tense:false,
+            q:{zh:"誰的扇子合上時有聲？", en:"Whose fan snaps when it closes?", ja:"閉じると音がする扇は誰のもの？", ko:"닫을 때 소리 나는 부채는 누구 것인가?"},
+            a:{zh:"「天狗的羽扇。羽骨是鐵的，合上『啪』一聲，山裏都聽過。」", en:"“The tengu's feather fan. Iron-ribbed — when it snaps shut, the whole mountain hears it.”", ja:"「天狗の羽扇。羽骨が鉄だから、閉じると『パタン』と山中に響く。」", ko:"“텐구의 깃털 부채. 부채살이 철이라 닫으면 『탁』 하고 산 전체에 울려.”"} }
+        ]
+      }
+    };
+    var CASES = [CASE1, CASE2];
+
+    /* ================= UI STRINGS (4 languages) ================= */
+    var UI = {
+      appTitle:{zh:"玉降夜案", en:"Night Detective", ja:"玉降夜案", ko:"옥강야안"},
+      tagline:{zh:"夜裏查案，玉下尋真。", en:"Investigate by night; find the truth beneath the jade.", ja:"夜に調べ、玉の下に真実を探す。", ko:"밤에 조사하고, 옥 아래에서 진실을 찾는다."},
+      rulesT:{zh:"夜案規矩（印明）", en:"House Rules (printed)", ja:"夜案の掟（明記）", ko:"야안 규칙 (명시)"},
+      r1t:{zh:"查", en:"INVESTIGATE", ja:"調べる", ko:"조사"},
+      r1:{zh:"問人、看現場，換取線索卡。", en:"Question spirits, search scenes, earn clue cards.", ja:"霊に聞き、現場を調べ、手がかりカードを得る。", ko:"령에게 묻고 현장을 조사해 단서 카드를 얻는다."},
+      r2t:{zh:"釘", en:"PIN", ja:"留める", ko:"고정"},
+      r2:{zh:"把線索釘到相關的靈怪身上，釘準升評級。", en:"Pin clues to the spirit they concern; accuracy raises your rating.", ja:"手がかりを関係する霊に留める。正確さが評価を上げる。", ko:"단서를 관련된 령에게 고정한다. 정확도가 평가를 올린다."},
+      r3t:{zh:"認", en:"ACCUSE", ja:"指す", ko:"지목"},
+      r3:{zh:"兇手 + 決定性證據，兩樣都對才算結案。", en:"Culprit + decisive evidence — both must be right to close the case.", ja:"犯人＋決定的証拠、両方当たって初めて解決。", ko:"범인 + 결정적 증거, 둘 다 맞아야 해결이다."},
+      r4t:{zh:"評級", en:"RATING", ja:"評価", ko:"평가"},
+      r4:{zh:"結案 60 + 釘板 25 + 效率 15，公式印明。", en:"Case 60 + Board 25 + Efficiency 15. Formula printed.", ja:"解決60＋盤25＋効率15。式は明記。", ko:"해결 60 + 보드 25 + 효율 15. 공식 명시."},
+      caseFiles:{zh:"案件表", en:"CASE FILES", ja:"事件簿", ko:"사건 파일"},
+      startCase:{zh:"開查", en:"Open Case", ja:"調査開始", ko:"조사 시작"},
+      suspectsN:{zh:"名疑犯", en:"suspects", ja:"名の容疑者", ko:"명 용의자"},
+      cluesN:{zh:"張線索", en:"clue cards", ja:"枚の手がかり", ko:"장 단서"},
+      solvedTag:{zh:"已結案", en:"SOLVED", ja:"解決済", ko:"해결됨"},
+      rosterNote:{zh:"疑犯出自玉降共享靈怪圖鑑：天狗、河童、九尾狐、化貓、鬼。", en:"The line-up is drawn from the shared JadeFall spirit roster.", ja:"容疑者は玉降の共有霊怪図鑑より：天狗、河童、九尾の狐、化け猫、鬼。", ko:"용의자는 옥강 공유 령괴 도감에서: 텐구, 갓파, 구미호, 바케네코, 오니."},
+      tabAsk:{zh:"查問", en:"Ask", ja:"聞く", ko:"심문"},
+      tabScene:{zh:"現場", en:"Scene", ja:"現場", ko:"현장"},
+      tabBoard:{zh:"釘板", en:"Board", ja:"盤", ko:"보드"},
+      tabAccuse:{zh:"指認", en:"Accuse", ja:"指認", ko:"지목"},
+      progress:{zh:"線索", en:"Clues", ja:"手がかり", ko:"단서"},
+      askedPill:{zh:"共問", en:"Asked", ja:"質問", ko:"질문"},
+      pinsPill:{zh:"釘選", en:"Pins", ja:"留め", ko:"고정"},
+      askHint:{zh:"揀問題查問——每問一題，效率分會扣。兇手說謊時，眼神與汗不會說謊。", en:"Pick a question — each one costs efficiency. When a culprit lies, their eyes and sweat don't.", ja:"質問を選ぶ——1問ごとに効率が下がる。犯人が嘘をつく時、目と汗は嘘をつかない。", ko:"질문을 고른다——질문할 때마다 효율이 깎인다. 범인이 거짓말할 때, 눈과 땀은 거짓말을 하지 않는다."},
+      tapSuspect:{zh:"點上方靈怪切換查問對象。", en:"Tap a spirit above to switch who you question.", ja:"上の霊をタップして質問相手を切り替える。", ko:"위 령을 탭해 심문 대상을 바꾼다."},
+      mayClue:{zh:"可能問出線索", en:"may yield a clue", ja:"手がかりの気配", ko:"단서가 나올지도"},
+      sceneHint:{zh:"點現場細查。痕跡不會說謊，但要你親手翻出來。", en:"Tap a spot to search it. Traces never lie, but you must dig them out.", ja:"現場をタップして調べる。痕跡は嘘をつかないが、自分で掘り出すもの。", ko:"현장을 탭해 조사한다. 흔적은 거짓말하지 않지만, 직접 파내야 한다."},
+      examined:{zh:"已細查", en:"Searched", ja:"調査済", ko:"조사 완료"},
+      examine:{zh:"細查", en:"Search", ja:"調べる", ko:"조사"},
+      boardHint:{zh:"點一張線索卡，再點上方靈怪，即可釘上。點 ✕ 拔釘，不扣分。", en:"Tap a clue card, then tap a spirit above to pin it. ✕ removes a pin, free.", ja:"手がかりカードをタップし、上の霊をタップして留める。✕で外せる、減点なし。", ko:"단서 카드를 탭한 뒤 위 령을 탭해 고정한다. ✕로 제거, 감점 없음."},
+      pinningNow:{zh:"釘緊", en:"Pinning", ja:"留め中", ko:"고정 중"},
+      noPins:{zh:"（未釘線索）", en:"(no pins yet)", ja:"（まだ留めていない）", ko:"(아직 고정 없음)"},
+      noClues:{zh:"未有線索卡。去查問或現場查一查。", en:"No clue cards yet. Investigate under Ask or Scene.", ja:"手がかりがまだない。「聞く」か「現場」で調べよう。", ko:"단서 카드가 아직 없다. 심문이나 현장에서 조사하자."},
+      clueCardsT:{zh:"線索卡", en:"CLUE CARDS", ja:"手がかりカード", ko:"단서 카드"},
+      pinsOf:{zh:"的釘選", en:"'s pins", ja:"への留め", ko:"의 고정"},
+      evType:{zh:"物證", en:"EVIDENCE", ja:"物証", ko:"물증"},
+      tesType:{zh:"證言", en:"TESTIMONY", ja:"証言", ko:"증언"},
+      accuseT:{zh:"最終指認", en:"Final Accusation", ja:"最終指認", ko:"최종 지목"},
+      accuseWho:{zh:"一、指認兇手（點上方靈怪）", en:"1 · Name the culprit (tap a spirit above)", ja:"一、犯人を指す（上の霊をタップ）", ko:"1 · 범인 지목 (위 령을 탭)"},
+      accuseEv:{zh:"二、呈上決定性證據（一張）", en:"2 · Present the decisive evidence (one card)", ja:"二、決定的証拠を出す（一枚）", ko:"2 · 결정적 증거 제시 (한 장)"},
+      accuseBtn:{zh:"指認！", en:"ACCUSE!", ja:"指認！", ko:"지목!"},
+      accuseNeed:{zh:"先揀兇手，再揀一張決定性證據。", en:"Name a culprit and pick one decisive evidence card first.", ja:"まず犯人を指し、決定的証拠を一枚選ぶ。", ko:"먼저 범인을 지목하고 결정적 증거 한 장을 고른다."},
+      pointWord:{zh:"就係你！", en:"IT'S YOU!", ja:"お前だ！", ko:"바로 너다!"},
+      verdictSolved:{zh:"結案", en:"CASE CLOSED", ja:"解決", ko:"해결"},
+      verdictRightWrongEv:{zh:"人對證錯", en:"RIGHT SPIRIT, WRONG PROOF", ja:"人は正解、証拠違い", ko:"사람은 맞고 증거가 틀렸다"},
+      verdictWrong:{zh:"誤判", en:"WRONG CALL", ja:"誤認", ko:"오판"},
+      truthT:{zh:"真相", en:"The truth", ja:"真相", ko:"진실"},
+      scoreCase:{zh:"結案（兇手+證據）", en:"Case (culprit + evidence)", ja:"解決（犯人＋証拠）", ko:"해결 (범인 + 증거)"},
+      scoreBoard:{zh:"釘板準確", en:"Board accuracy", ja:"盤の正確さ", ko:"보드 정확도"},
+      scoreEff:{zh:"查問效率", en:"Efficiency", ja:"効率", ko:"효율"},
+      scoreTotal:{zh:"總分", en:"Total", ja:"合計", ko:"총점"},
+      gradeName:{zh:"夜案評級", en:"Night-Case Rating", ja:"夜案評価", ko:"야안 평가"},
+      correctW:{zh:"正確", en:"correct", ja:"正解", ko:"정답"},
+      msgSolved:{zh:"兇手與證據俱對——此案結了。", en:"Culprit and evidence both correct — this case is closed.", ja:"犯人も証拠も的中——事件は解決した。", ko:"범인도 증거도 정확——사건은 해결됐다."},
+      msgRightWrongEv:{zh:"兇手揀啱，但證據撐不起指控。翻釘板，搵嗰張決定性嘅卡。", en:"The culprit is right, but that evidence can't carry the charge. Find the decisive card.", ja:"犯人は正解だが、その証拠では告発が立たない。決定的な一枚を探せ。", ko:"범인은 맞지만 그 증거로는 고발이 성립하지 않는다. 결정적인 한 장을 찾아라."},
+      msgWrong:{zh:"指認錯誤。真兇還在名單裏——用線索卡逐一排除。", en:"Wrong accusation. The culprit is still on the list — eliminate with the clue cards.", ja:"指認は誤り。真犯人はまだ名簿の中——手がかりで一人ずつ消していけ。", ko:"지목이 틀렸다. 진범은 아직 명단 안에 있다——단서 카드로 한 명씩 지워 나가라."},
+      continueCase:{zh:"繼續查", en:"Keep investigating", ja:"調査を続ける", ko:"계속 조사"},
+      retry:{zh:"重查此案", en:"Re-investigate", ja:"再調査", ko:"재조사"},
+      nextCase:{zh:"下一案", en:"Next case", ja:"次の事件", ko:"다음 사건"},
+      back:{zh:"返回案件表", en:"Back to case list", ja:"事件簿へ戻る", ko:"사건 목록으로"},
+      soundOn:{zh:"音 ON", en:"SOUND ON", ja:"音 ON", ko:"소리 ON"},
+      soundOff:{zh:"音 OFF", en:"SOUND OFF", ja:"音 OFF", ko:"소리 OFF"},
+      langName:{zh:"繁中", en:"EN", ja:"日本語", ko:"한국어"},
+      skipAnim:{zh:"跳過動畫 ▸", en:"Skip animation ▸", ja:"アニメをスキップ ▸", ko:"애니메이션 건너뛰기 ▸"},
+      tapEnter:{zh:"點按進入夜案", en:"Tap to enter Night Detective", ja:"タップして夜案へ", ko:"탭하여 야안으로"}
+    };
+    </script>
+    <script>
+    "use strict";
+    /* ================= STATE ================= */
+    var savedLang = null;
+    try{ savedLang = localStorage.getItem("yean-lang"); }catch(e){}
+    var S = {
+      lang: (savedLang && ROSTER.tengu.name[savedLang]) ? savedLang : "zh",
+      sound:true, screen:"home",
+      caseIdx:0, tab:"ask",
+      focus:null, boardSel:null, speech:null, lastPin:null,
+      collected:{}, asked:{}, examined:{},
+      pins:{}, pickClue:null, accuseWho:null, accuseClue:null,
+      result:null, solvedCount:{}
+    };
+    var app = document.getElementById("app");
+    function L(o){ return (o && (o[S.lang] || o.zh)) || ""; }
+    function u(k){ return L(UI[k]); }
+    function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+    function cur(){ return CASES[S.caseIdx]; }
+    function clueCount(c){ return Object.keys(c.clues).length; }
+    function collectedList(c){ return Object.keys(S.collected).filter(function(id){return S.collected[id];}); }
+    function countAsked(){ return Object.keys(S.asked).filter(function(k){ return S.asked[k] && k.indexOf(S.caseIdx+":")===0; }).length; }
+
+    /* ================= SOUND ================= */
+    var AC=null;
+    function beep(freq, dur, type, vol, when){
+      if(!S.sound) return;
+      try{
+        if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+        if(AC.state==="suspended") AC.resume();
+        var t = AC.currentTime + (when||0);
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = type||"sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol||0.08, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+        o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.02);
+      }catch(e){}
+    }
+    function sndTap(){ beep(660,0.07,"triangle",0.05); }
+    function sndClue(){ beep(880,0.12,"sine",0.09); beep(1318,0.18,"sine",0.09,0.09); }
+    function sndPin(){ beep(440,0.06,"square",0.05); beep(587,0.09,"square",0.05,0.06); }
+    function sndStamp(){ beep(120,0.25,"sine",0.22); beep(70,0.3,"triangle",0.18,0.02); }
+    function sndGood(){ [523,659,784,1046].forEach(function(f,i){ beep(f,0.16,"triangle",0.08,i*0.09); }); }
+
+    /* ================= IMPACT WORD ================= */
+    var impactTimer=null;
+    function impact(word, jade){
+      var box=document.getElementById("impact"), w=document.getElementById("impactword");
+      w.textContent=word; w.className="word"+(jade?" jade":"");
+      box.classList.remove("show"); void box.offsetWidth; box.classList.add("show");
+      clearTimeout(impactTimer);
+      impactTimer=setTimeout(function(){ box.classList.remove("show"); }, 820);
+    }
+
+    /* ================= CHIBI FACES ================= */
+    function eyesMouth(expr, skin){
+      var s="";
+      if(expr==="shock"){
+        s += '<circle cx="38" cy="50" r="8" fill="#fff" stroke="#23201a" stroke-width="1.6"/><circle cx="62" cy="50" r="8" fill="#fff" stroke="#23201a" stroke-width="1.6"/>'
+           + '<circle cx="38" cy="52" r="2.4" fill="#23201a"/><circle cx="62" cy="52" r="2.4" fill="#23201a"/>'
+           + '<ellipse cx="50" cy="68" rx="5.5" ry="7" fill="#5b2a20"/>'
+           + '<path d="M28 38 L46 42 M72 38 L54 42" stroke="#23201a" stroke-width="2.4" stroke-linecap="round"/>';
+      } else if(expr==="nervous"){
+        s += '<g class="pupils"><ellipse cx="38" cy="51" rx="3.4" ry="5" fill="#23201a"/><ellipse cx="62" cy="51" rx="3.4" ry="5" fill="#23201a"/></g>'
+           + '<path d="M29 40 L45 37 M71 40 L55 37" stroke="#23201a" stroke-width="2.4" stroke-linecap="round"/>'
+           + '<path d="M42 68 Q46 65 50 68 Q54 71 58 68" stroke="#23201a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+           + '<path class="sweat" d="M86 26 C86 26 80 34 80 39 a6 6 0 0 0 12 0 C92 34 86 26 86 26Z" fill="#7ec3e8" stroke="#3a7ca5" stroke-width="1.4"/>';
+      } else {
+        s += '<g class="pupils"><ellipse cx="38" cy="51" rx="3.4" ry="5.2" fill="#23201a"/><ellipse cx="62" cy="51" rx="3.4" ry="5.2" fill="#23201a"/></g>'
+           + '<circle cx="39.5" cy="48.5" r="1.2" fill="#fff"/><circle cx="63.5" cy="48.5" r="1.2" fill="#fff"/>'
+           + '<path d="M43 67 Q50 71 57 67" stroke="#23201a" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+      }
+      return s;
+    }
+    function faceSVG(id, expr, sizeCls){
+      var inner="";
+      if(id==="tengu"){
+        inner = '<circle cx="50" cy="54" r="31" fill="#e0684e" stroke="#8c3520" stroke-width="2"/>'
+          + '<path d="M19 50 a31 31 0 0 1 62 0 l0 -8 a31 24 0 0 0 -62 0Z" fill="#2b2b33"/>'
+          + eyesMouth(expr)
+          + '<g class="nose"><rect x="45.5" y="46" width="9" height="27" rx="4.5" fill="#c8502f" stroke="#8c3520" stroke-width="1.6"/></g>';
+      } else if(id==="kappa"){
+        inner = '<circle cx="50" cy="56" r="30" fill="#79bd72" stroke="#3f7038" stroke-width="2"/>'
+          + '<ellipse cx="50" cy="24" rx="17" ry="6.5" fill="#cfd8c9" stroke="#3f7038" stroke-width="2"/>'
+          + '<ellipse class="dishwater" cx="50" cy="23" rx="10.5" ry="3.6" fill="#7ec3e8"/>'
+          + eyesMouth(expr)
+          + '<ellipse cx="50" cy="69" rx="8" ry="4.6" fill="#e8b93e" stroke="#a67c1e" stroke-width="1.4"/>';
+      } else if(id==="tamamo"){
+        inner = '<g class="ear ear-l"><polygon points="24,26 30,4 44,18" fill="#e9b949" stroke="#a67c1e" stroke-width="1.8"/><polygon points="27,22 31,10 40,17" fill="#f2a7b8"/></g>'
+          + '<g class="ear ear-r"><polygon points="76,26 70,4 56,18" fill="#e9b949" stroke="#a67c1e" stroke-width="1.8"/><polygon points="73,22 69,10 60,17" fill="#f2a7b8"/></g>'
+          + '<circle cx="50" cy="55" r="30" fill="#f6ddc0" stroke="#b98a5a" stroke-width="2"/>'
+          + '<path d="M20 48 a30 30 0 0 1 60 0 l0 -10 a30 22 0 0 0 -60 0Z" fill="#e9b949"/>'
+          + eyesMouth(expr)
+          + '<circle cx="66" cy="63" r="1.7" fill="#8c5a2a"/>';
+      } else if(id==="bakeneko"){
+        inner = '<g class="ear ear-l"><polygon points="23,28 27,6 43,19" fill="#f3e3cd" stroke="#a98a63" stroke-width="1.8"/><polygon points="26,23 29,12 39,18" fill="#f2a7b8"/></g>'
+          + '<g class="ear ear-r"><polygon points="77,28 73,6 57,19" fill="#f3e3cd" stroke="#a98a63" stroke-width="1.8"/><polygon points="74,23 71,12 61,18" fill="#f2a7b8"/></g>'
+          + '<circle cx="50" cy="54" r="30" fill="#fbf0da" stroke="#a98a63" stroke-width="2"/>'
+          + eyesMouth(expr)
+          + '<path d="M14 58 L30 61 M14 68 L30 66 M86 58 L70 61 M86 68 L70 66" stroke="#a98a63" stroke-width="1.6" stroke-linecap="round"/>'
+          + '<polygon points="47,60 53,60 50,64" fill="#e88ca0"/>'
+          + '<g class="bell"><circle cx="50" cy="90" r="6.5" fill="#e9b949" stroke="#a67c1e" stroke-width="1.8"/><path d="M44 90 L56 90" stroke="#a67c1e" stroke-width="1.6"/></g>';
+      } else { /* oni */
+        inner = '<polygon points="28,24 24,4 40,14" fill="#f3e3cd" stroke="#a98a63" stroke-width="1.8"/><polygon points="72,24 76,4 60,14" fill="#f3e3cd" stroke="#a98a63" stroke-width="1.8"/>'
+          + '<circle cx="50" cy="55" r="30" fill="#d84f3a" stroke="#8c2a1c" stroke-width="2"/>'
+          + '<path d="M20 46 a30 30 0 0 1 60 0 l0 -6 a30 22 0 0 0 -60 0Z" fill="#2b2b33"/>'
+          + eyesMouth(expr)
+          + '<polygon points="43,70 47,70 45,76" fill="#fff" stroke="#a98a63" stroke-width="1"/>';
+      }
+      return '<div class="facebox face-'+id+' '+(sizeCls||"")+' expr-'+expr+'" role="img" aria-label="'+esc(L(ROSTER[id].name))+'"><svg viewBox="0 0 100 100" aria-hidden="true">'+inner+'</svg></div>';
+    }
+    /* expression logic: culprit + evasive (tense) question just answered = nervous */
+    function currentExpr(id){
+      if(S.speech && S.speech.who===id && S.speech.tense && id===cur().culprit) return "nervous";
+      return "calm";
+    }
+
+    /* ================= CLUE FLY ANIMATION ================= */
+    function flyClue(fromRect, title){
+      var pill = document.getElementById("cluepill");
+      if(!pill || !fromRect) return;
+      var to = pill.getBoundingClientRect();
+      var chip = document.createElement("div");
+      chip.className="flychip"; chip.textContent="🃏 "+title;
+      chip.style.left=(fromRect.left+fromRect.width/2-40)+"px";
+      chip.style.top=(fromRect.top)+"px";
+      document.body.appendChild(chip);
+      try{
+        var dx = (to.left+to.width/2)-(fromRect.left+fromRect.width/2);
+        var dy = to.top-fromRect.top;
+        chip.animate([
+          { transform:"translate(0,0) scale(1) rotate(-4deg)", opacity:1 },
+          { transform:"translate("+dx+"px,"+dy+"px) scale(.45) rotate(3deg)", opacity:.75 }
+        ], { duration:650, easing:"cubic-bezier(.3,.7,.3,1)" }).onfinish = function(){ chip.remove(); };
+      }catch(e){ setTimeout(function(){ chip.remove(); }, 650); }
+      setTimeout(function(){ if(chip.parentNode) chip.remove(); }, 900);
+    }
+
+    /* ================= PARTICLE SIGNATURES (one per clue) ================= */
+    var CLUE_FX = {
+      "seat-scratches":"slash", "paw-prints":"paw", "gold-dust":"gold", "bell-sound":"rings",
+      "jade-lore":"jade", "lock-intact":"clink", "kappa-hand":"drops", "window-feather":"featherCalm",
+      "feather-wick":"emberWick", "fan-print":"fanArc", "wet-moss":"moss", "wind-shade":"shadeRipple",
+      "gust-heard":"soundWave", "lost-fan":"fanTrail", "fox-ash":"flame", "oni-palm":"thud"
+    };
+    var fxC=document.getElementById("fx"), fxX=fxC.getContext("2d");
+    var parts=[], fxRun=false, fxLast=0;
+    function fxSize(){ fxC.width=window.innerWidth; fxC.height=window.innerHeight; }
+    fxSize(); window.addEventListener("resize", fxSize);
+    function fxReduced(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+    function fxAdd(p){ parts.push(p); if(!fxRun){ fxRun=true; fxLast=performance.now(); requestAnimationFrame(fxTick); } }
+    function fxTick(now){
+      var dt=Math.min(0.05,(now-fxLast)/1000); fxLast=now;
+      fxX.clearRect(0,0,fxC.width,fxC.height);
+      parts=parts.filter(function(p){ return fxStep(p,dt); });
+      if(parts.length){ requestAnimationFrame(fxTick); } else { fxRun=false; fxX.clearRect(0,0,fxC.width,fxC.height); }
+    }
+    function fxStep(p,dt){
+      p.life-=dt; if(p.life<=0) return false;
+      var t=1-p.life/p.max;
+      if(p.type==="ring"){
+        p.r += p.vr*dt;
+        fxX.beginPath(); fxX.arc(p.x,p.y,p.r,0,6.2832);
+        fxX.strokeStyle=p.color; fxX.globalAlpha=(1-t)*0.85; fxX.lineWidth=2.2; fxX.stroke(); fxX.globalAlpha=1;
+        return true;
+      }
+      if(p.type==="slash"){
+        var pr=Math.min(1, t*2.4);
+        fxX.beginPath();
+        fxX.moveTo(p.x, p.y);
+        fxX.lineTo(p.x + p.dx*pr, p.y + p.dy*pr);
+        fxX.strokeStyle=p.color; fxX.globalAlpha=(1-t)*0.9; fxX.lineWidth=3; fxX.lineCap="round"; fxX.stroke(); fxX.globalAlpha=1;
+        return true;
+      }
+      if(p.type==="paw"){
+        if(t<0.12) return true;
+        fxX.save(); fxX.translate(p.x,p.y); fxX.rotate(p.rot); fxX.globalAlpha=Math.sin(Math.min(1,t)*3.1416)*0.85;
+        fxX.fillStyle=p.color;
+        fxX.beginPath(); fxX.ellipse(0,2,5,4,0,0,6.2832); fxX.fill();
+        [[-5,-3],[0,-5],[5,-3]].forEach(function(o){ fxX.beginPath(); fxX.ellipse(o[0],o[1],1.9,2.4,0,0,6.2832); fxX.fill(); });
+        fxX.restore(); fxX.globalAlpha=1;
+        return true;
+      }
+      if(p.type==="feather"){
+        p.vy += p.g*dt; p.x += (p.vx + Math.sin(p.ph*6)*14)*dt; p.y += p.vy*dt; p.ph += dt; p.rot += p.vr*dt;
+        fxX.save(); fxX.translate(p.x,p.y); fxX.rotate(p.rot); fxX.globalAlpha=Math.min(1,p.life/0.5);
+        fxX.fillStyle=p.color;
+        fxX.beginPath(); fxX.ellipse(0,0,4.5,10,0,0,6.2832); fxX.fill();
+        fxX.strokeStyle="rgba(35,32,26,.55)"; fxX.lineWidth=1.2;
+        fxX.beginPath(); fxX.moveTo(0,-11); fxX.lineTo(0,12); fxX.stroke();
+        fxX.restore(); fxX.globalAlpha=1;
+        return true;
+      }
+      if(p.type==="fanarc"){
+        p.r += p.vr*dt;
+        fxX.beginPath(); fxX.arc(p.x,p.y,p.r,p.a0,p.a1);
+        fxX.strokeStyle=p.color; fxX.globalAlpha=(1-t)*0.9; fxX.lineWidth=2.6; fxX.lineCap="round"; fxX.stroke(); fxX.globalAlpha=1;
+        return true;
+      }
+      if(p.type==="ripple"){
+        p.r += p.vr*dt;
+        fxX.beginPath(); fxX.ellipse(p.x,p.y,p.r,p.r*0.34,0,0,6.2832);
+        fxX.strokeStyle=p.color; fxX.globalAlpha=(1-t)*0.8; fxX.lineWidth=2; fxX.stroke(); fxX.globalAlpha=1;
+        return true;
+      }
+      if(p.type==="wave"){
+        p.r += p.vr*dt;
+        fxX.save(); fxX.setLineDash([7,9]); fxX.lineDashOffset=-p.r*0.6;
+        fxX.beginPath(); fxX.arc(p.x,p.y,p.r,0,6.2832);
+        fxX.strokeStyle=p.color; fxX.globalAlpha=(1-t)*0.9; fxX.lineWidth=2.4; fxX.stroke(); fxX.restore(); fxX.globalAlpha=1;
+        return true;
+      }
+      p.vy += (p.g||0)*dt; p.x += p.vx*dt; p.y += p.vy*dt;
+      var a = Math.min(1, p.life/(p.max*0.55)); if(p.tw) a *= (0.55+0.45*Math.sin(p.ph*22)); p.ph+=dt;
+      fxX.globalAlpha=Math.max(0,a); fxX.fillStyle=p.color;
+      if(p.type==="square"){
+        fxX.save(); fxX.translate(p.x,p.y); fxX.rotate(p.rot); p.rot+=p.vr*dt;
+        fxX.fillRect(-p.s/2,-p.s/2,p.s,p.s); fxX.restore();
+      } else if(p.type==="drop"){
+        fxX.beginPath(); fxX.ellipse(p.x,p.y,p.s*0.62,p.s,0,0,6.2832); fxX.fill();
+      } else if(p.type==="flame"){
+        fxX.beginPath(); fxX.ellipse(p.x,p.y,p.s*(0.7+0.3*Math.sin(p.ph*18)),p.s*1.5,0,0,6.2832); fxX.fill();
+      } else {
+        fxX.beginPath(); fxX.arc(p.x,p.y,p.s,0,6.2832); fxX.fill();
+      }
+      fxX.globalAlpha=1;
+      return true;
+    }
+    function R(a,b){ return a+Math.random()*(b-a); }
+    function burstFX(kind, x, y){
+      if(fxReduced() || !kind) return;
+      var i, a, sp;
+      if(kind==="gold"){
+        for(i=0;i<30;i++){ a=R(0,6.283); sp=R(20,120); fxAdd({type:"dot",x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-70,g:190,s:R(1.4,3.2),life:R(.7,1.3),max:1.3,color:["#e9b949","#c9a227","#f4d878"][i%3],tw:true,ph:R(0,6)}); }
+        fxAdd({type:"ring",x:x,y:y,r:4,vr:70,life:.55,max:.55,color:"#c9a227"});
+      } else if(kind==="jade"){
+        for(i=0;i<18;i++){ fxAdd({type:"dot",x:x+R(-26,26),y:y+R(-8,14),vx:R(-12,12),vy:R(-46,-14),g:-8,s:R(2,4.4),life:R(.8,1.4),max:1.4,color:["#3fae85","#7fd1ae","#1f7a5c"][i%3],ph:0}); }
+        fxAdd({type:"ring",x:x,y:y,r:4,vr:56,life:.6,max:.6,color:"#1f7a5c"});
+      } else if(kind==="drops" || kind==="moss"){
+        var cols = kind==="drops" ? ["#7ec3e8","#3a7ca5","#a8d4f0"] : ["#79bd72","#3f7038","#7ec3e8"];
+        for(i=0;i<18;i++){ fxAdd({type:"drop",x:x,y:y,vx:R(-70,70),vy:R(-170,-60),g:430,s:R(2.2,4),life:R(.5,.9),max:.9,color:cols[i%3],ph:0}); }
+      } else if(kind==="slash"){
+        for(i=0;i<3;i++){ (function(k){ setTimeout(function(){ fxAdd({type:"slash",x:x-24+k*17,y:y-16,dx:20,dy:30,life:.4,max:.4,color:"#e8e2cc"}); }, k*90); })(i); }
+        for(i=0;i<12;i++){ a=R(0,6.283); sp=R(40,130); fxAdd({type:"dot",x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:120,s:R(1.2,2.4),life:R(.35,.7),max:.7,color:"#f4d878",ph:0}); }
+      } else if(kind==="paw"){
+        for(i=0;i<4;i++){ (function(k){ setTimeout(function(){ fxAdd({type:"paw",x:x-30+k*20,y:y+14-k*11,rot:-0.5+k*0.16,life:.85,max:.85,color:"#8a6f4d"}); }, k*130); })(i); }
+      } else if(kind==="rings"){
+        for(i=0;i<3;i++){ (function(k){ setTimeout(function(){ fxAdd({type:"ring",x:x,y:y,r:3,vr:64,life:.7,max:.7,color:k%2?"#c9a227":"#9a742f"}); }, k*140); })(i); }
+        for(i=0;i<8;i++){ fxAdd({type:"dot",x:x+R(-16,16),y:y+R(-10,10),vx:R(-16,16),vy:R(-30,-6),g:20,s:R(1.2,2.2),life:R(.5,.9),max:.9,color:"#e9b949",tw:true,ph:R(0,6)}); }
+      } else if(kind==="clink"){
+        for(i=0;i<10;i++){ a=R(0,6.283); sp=R(30,110); fxAdd({type:"square",x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60,g:300,s:R(3,5.5),rot:R(0,3),vr:R(-6,6),life:R(.5,.85),max:.85,color:["#c49b4a","#9a742f","#e8dcc0"][i%3],ph:0}); }
+        fxAdd({type:"ring",x:x,y:y,r:3,vr:52,life:.45,max:.45,color:"#9a742f"});
+      } else if(kind==="featherCalm"){
+        fxAdd({type:"feather",x:x,y:y-8,vx:R(-8,8),vy:6,g:14,rot:R(-.4,.4),vr:R(-.7,.7),life:1.7,max:1.7,color:"#f3e3cd",ph:0});
+        for(i=0;i<6;i++){ fxAdd({type:"dot",x:x+R(-14,14),y:y+R(-6,6),vx:R(-14,14),vy:R(-16,0),g:26,s:R(1,2),life:R(.5,.9),max:.9,color:"#e8dcc0",ph:0}); }
+      } else if(kind==="emberWick"){
+        /* feather-wick: one charred feather corkscrews UP out of the wick, trailing a staggered helix of embers */
+        fxAdd({type:"feather",x:x,y:y+2,vx:R(-6,6),vy:-36,g:-8,rot:R(-.4,.4),vr:R(-2.6,-1.6),life:1.4,max:1.4,color:"#2b2b33",ph:0});
+        for(i=0;i<14;i++){ (function(k){ setTimeout(function(){ var ang=k*2.4; fxAdd({type:"dot",x:x+Math.cos(ang)*7,y:y+8-k*2,vx:Math.cos(ang)*24,vy:R(-100,-66),g:-26,s:R(1.2,2.4),life:R(.5,.9),max:.9,color:["#e0684e","#e9b949","#b3372a"][k%3],tw:true,ph:R(0,6)}); }, k*45); })(i); }
+      } else if(kind==="fanTrail"){
+        /* lost-fan: five slate feathers bloom open in a fan spread, then drift apart */
+        for(i=0;i<5;i++){ (function(k){ var ang=-1.1+k*0.55; setTimeout(function(){ fxAdd({type:"feather",x:x+Math.sin(ang)*16,y:y-Math.cos(ang)*12+8,vx:Math.sin(ang)*32,vy:-Math.cos(ang)*24-6,g:22,rot:ang,vr:(k-2)*0.35,life:1.3,max:1.3,color:["#3a3f4a","#2b2b33","#5a6274"][k%3],ph:0}); }, k*60); })(i); }
+        for(i=0;i<8;i++){ fxAdd({type:"dot",x:x+R(-12,12),y:y+R(-4,8),vx:R(-42,42),vy:R(-42,-8),g:30,s:R(1,2),life:R(.4,.8),max:.8,color:"#8a93a5",ph:0}); }
+      } else if(kind==="fanArc"){
+        /* fan-print: nested arc strokes sweep open upward like a fan strike, sparks fly along the rim */
+        for(i=0;i<3;i++){ (function(k){ setTimeout(function(){ fxAdd({type:"fanarc",x:x,y:y+16,r:8+k*13,vr:95,a0:3.93,a1:5.5,life:.55,max:.55,color:k%2?"#e8e2cc":"#cfd8c9"}); }, k*80); })(i); }
+        for(i=0;i<16;i++){ a=R(3.93,5.5); sp=R(60,150); fxAdd({type:"dot",x:x,y:y+16,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:60,s:R(1.2,2.6),life:R(.4,.75),max:.75,color:["#e8e2cc","#f4d878","#cfd8c9"][i%3],ph:0}); }
+      } else if(kind==="shadeRipple"){
+        /* wind-shade: flat shadow ellipses ripple outward across the shade, dark motes sink */
+        for(i=0;i<3;i++){ (function(k){ setTimeout(function(){ fxAdd({type:"ripple",x:x,y:y+10,r:5,vr:74,life:.8,max:.8,color:k%2?"#5c5546":"#23201a"}); }, k*150); })(i); }
+        for(i=0;i<10;i++){ fxAdd({type:"dot",x:x+R(-24,24),y:y+R(-4,10),vx:R(-8,8),vy:R(14,44),g:0,s:R(1.6,3.2),life:R(.6,1),max:1,color:["#5c5546","#8a8272","#3d4436"][i%3],ph:0}); }
+      } else if(kind==="soundWave"){
+        /* gust-heard: dashed sound rings race outward, dots burst radially in 8 directions */
+        for(i=0;i<3;i++){ (function(k){ setTimeout(function(){ fxAdd({type:"wave",x:x,y:y,r:4+k*4,vr:130,life:.65,max:.65,color:k%2?"#a8d4f0":"#7ec3e8"}); }, k*110); })(i); }
+        for(i=0;i<8;i++){ a=(i/8)*6.283; fxAdd({type:"dot",x:x,y:y,vx:Math.cos(a)*92,vy:Math.sin(a)*92,g:0,s:R(1.2,2.2),life:R(.35,.55),max:.55,color:"#a8d4f0",ph:0}); }
+      } else if(kind==="flame"){
+        for(i=0;i<16;i++){ fxAdd({type:"flame",x:x+R(-16,16),y:y+R(0,10),vx:R(-10,10),vy:R(-70,-26),g:-24,s:R(2.4,4.6),life:R(.5,1),max:1,color:["#e0684e","#e9b949","#f2a65a"][i%3],ph:R(0,6)}); }
+      } else if(kind==="thud"){
+        fxAdd({type:"ring",x:x,y:y+8,r:6,vr:120,life:.5,max:.5,color:"#b3372a"});
+        for(i=0;i<16;i++){ a=R(0,6.283); sp=R(36,130); fxAdd({type:"dot",x:x,y:y+6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.4-24,g:150,s:R(1.6,3.4),life:R(.45,.8),max:.8,color:["#cbb894","#8a6f4d","#b3372a"][i%3],ph:0}); }
+      } else if(kind==="confetti"){
+        for(i=0;i<34;i++){ a=R(0,6.283); sp=R(50,220); fxAdd({type:i%3?"dot":"square",x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-90,g:260,s:R(2,4.6),rot:R(0,3),vr:R(-7,7),life:R(.7,1.3),max:1.3,color:["#3fae85","#c9a227","#e9b949","#b3372a"][i%4],tw:true,ph:R(0,6)}); }
+      }
+    }
+    function burstAt(el, kind){ if(!el) return; var r=el.getBoundingClientRect(); burstFX(kind, r.left+r.width/2, r.top+r.height/2); }
+    function clueBurst(id){
+      var kind=CLUE_FX[id]; if(!kind) return;
+      var card=document.querySelector('[data-cluecard="'+id+'"]');
+      var anchor = card || document.querySelector(".bubble .speech") || document.querySelector(".stage");
+      burstAt(anchor, kind);
+      if(anchor && cur().clues[id] && cur().clues[id].decisive){
+        var r=anchor.getBoundingClientRect();
+        setTimeout(function(){ burstFX("rings", r.left+r.width/2, r.top+r.height/2); }, 180);
+      }
+    }
+
+    /* ================= RENDER: SHELL PARTS ================= */
+    function caseHeadHTML(){
+      var c=cur();
+      var got=collectedList(c).length, total=clueCount(c);
+      return '<div class="casehead"><div class="row">'
+        + '<span class="pill bronze">'+esc(L(c.no))+'</span><span class="pill">'+esc(L(c.place))+'</span><span class="pill jade">'+esc(L(c.difficulty))+'</span>'
+        + '<span class="pill mono" id="cluepill">'+esc(u("progress"))+' '+got+'/'+total+'</span>'
+        + '<span class="pill mono">'+esc(u("askedPill"))+' '+countAsked()+'</span>'
+        + '<span class="pill mono">'+esc(u("pinsPill"))+' '+Object.keys(S.pins).length+'</span></div>'
+        + '<h2>'+esc(L(c.title))+'</h2><p class="one">'+esc(L(c.one))+'</p></div>';
+    }
+    function stripHTML(mode){
+      var c=cur();
+      var sel = mode==="accuse" ? S.accuseWho : (mode==="board" ? S.boardSel : S.focus);
+      var h='<div class="strip" role="group">';
+      c.suspects.forEach(function(id){
+        var pinN = Object.keys(S.pins).filter(function(k){return S.pins[k]===id;}).length;
+        h += '<button type="button" data-act="'+(mode==="accuse"?"accusewho":mode==="board"?"boardsel":"focus")+'" data-id="'+id+'" aria-pressed="'+(sel===id)+'">'
+          + faceSVG(id, "calm", "small")
+          + '<span class="nm">'+esc(L(ROSTER[id].name).split("・")[0]===L(ROSTER[id].name)?L(ROSTER[id].name):L(ROSTER[id].name))+'</span>'
+          + (mode==="board" ? '<span class="pill mono" style="font-size:10px; padding:0 6px;">📌 '+pinN+'</span>' : '')
+          + '</button>';
+      });
+      return h+'</div>';
+    }
+    function tabbarHTML(){
+      function b(t,label,n,cls){
+        return '<button type="button" role="tab" class="'+(cls||"")+'" data-act="tab" data-t="'+t+'" aria-selected="'+(S.tab===t)+'">'+esc(label)+'<span class="n">'+n+'</span></button>';
+      }
+      return '<nav class="tabbar" role="tablist">'
+        + b("ask", u("tabAsk"), "ASK") + b("scene", u("tabScene"), "SCENE")
+        + b("board", u("tabBoard"), "BOARD") + b("accuse", u("tabAccuse"), "ACCUSE", "accuse")
+        + '</nav>';
+    }
+    function clueChipHTML(id, mode){
+      var c=cur().clues[id];
+      var act = mode==="board" ? "pickclue" : "accuseclue";
+      var sel = mode==="board" ? (S.pickClue===id) : (S.accuseClue===id);
+      return '<button type="button" class="chipbtn'+(mode==="accuse"?" evsel":"")+'" data-act="'+act+'" data-id="'+id+'" aria-pressed="'+sel+'">'
+        + esc(L(c.title)) + '<small>'+esc(L(c.one))+'</small></button>';
+    }
+
+    /* ================= RENDER: HOME ================= */
+    function renderHome(){
+      S.screen="home";
+      var zh = S.lang==="zh";
+      var h = '<div class="screen"><section class="hero">'
+        + '<p class="big">'+ (zh ? '玉降<span class="r">夜案</span>' : esc(u("appTitle"))) +'</p>'
+        + '<p>'+esc(u("tagline"))+'</p></section>'
+        + '<h2 class="sec">'+esc(u("rulesT"))+'</h2>'
+        + '<div class="rulesgrid">'
+        + '<div class="rl"><b>'+esc(u("r1t"))+'</b>'+esc(u("r1"))+'</div>'
+        + '<div class="rl"><b>'+esc(u("r2t"))+'</b>'+esc(u("r2"))+'</div>'
+        + '<div class="rl"><b>'+esc(u("r3t"))+'</b>'+esc(u("r3"))+'</div>'
+        + '<div class="rl"><b>'+esc(u("r4t"))+'</b>'+esc(u("r4"))+'</div>'
+        + '</div>'
+        + '<h2 class="sec">'+esc(u("caseFiles"))+'</h2>';
+      CASES.forEach(function(c, i){
+        var solved = !!S.solvedCount[c.id];
+        h += '<div class="card casecard"><div class="row">'
+          + '<span class="pill bronze">'+esc(L(c.no))+'</span><span class="pill">'+esc(L(c.place))+'</span>'
+          + (solved ? '<span class="doneflag">'+esc(u("solvedTag"))+'</span>' : '') + '</div>'
+          + '<h3>'+esc(L(c.title))+'</h3><p class="one">'+esc(L(c.one))+'</p>'
+          + '<div class="ft"><span class="pill jade">'+esc(L(c.difficulty))+'</span>'
+          + '<span class="pill mono">'+c.suspects.length+' '+esc(u("suspectsN"))+'</span>'
+          + '<span class="pill mono">'+clueCount(c)+' '+esc(u("cluesN"))+'</span>'
+          + '<button class="iconbtn" data-act="open" data-i="'+i+'" style="margin-left:auto; border-color:var(--jade); color:var(--jade-deep); font-size:14px; padding:6px 14px;">'+esc(u("startCase"))+' →</button>'
+          + '</div></div>';
+      });
+      h += '<p class="muted" style="margin-top:auto; padding-top:8px;">'+esc(u("rosterNote"))+'</p></div>';
+      app.innerHTML = h;
+    }
+
+    /* ================= RENDER: CASE ================= */
+    function renderCase(){
+      S.screen="case";
+      var h = '<div class="screen">' + caseHeadHTML();
+      if(S.tab==="ask") h += tabAskHTML();
+      else if(S.tab==="scene") h += tabSceneHTML();
+      else if(S.tab==="board") h += tabBoardHTML();
+      else h += tabAccuseHTML();
+      h += tabbarHTML() + '</div>';
+      app.innerHTML = h;
+    }
+
+    function tabAskHTML(){
+      var c=cur(), id=S.focus || c.suspects[0]; S.focus=id;
+      var r=ROSTER[id];
+      var speech = (S.speech && S.speech.who===id) ? S.speech.text : L(r.trait);
+      var h = stripHTML("ask")
+        + '<p class="muted" style="margin-top:6px;">'+esc(u("askHint"))+'</p>'
+        + '<div class="stage"><div class="face">'
+        + faceSVG(id, currentExpr(id), "")
+        + '<div class="who">'+esc(L(r.name))+'</div><div class="kind">'+esc(L(r.kind))+'</div></div>'
+        + '<div class="bubble"><div class="trait">'+esc(u("tapSuspect"))+'</div>'
+        + '<div class="speech">'+esc(speech)+'</div></div></div>'
+        + '<div class="qlist">';
+      (c.interviews[id]||[]).forEach(function(q, qi){
+        var key=S.caseIdx+":"+id+":"+qi, asked=!!S.asked[key];
+        h += '<button type="button" class="qbtn'+(asked?" asked":"")+'" data-act="ask" data-id="'+id+'" data-q="'+qi+'">'
+          + (asked?"✓ ":"？") + esc(L(q.q))
+          + (q.clue && !asked ? '<small>'+esc(u("mayClue"))+'</small>' : '') + '</button>';
+      });
+      return h + '</div>';
+    }
+
+    function tabSceneHTML(){
+      var c=cur();
+      var h = '<p class="muted" style="margin-top:8px;">'+esc(u("sceneHint"))+'</p><div class="spotarea">';
+      c.scenes.forEach(function(sp){
+        var done=!!S.examined[S.caseIdx+":"+sp.id];
+        h += '<div class="card spot"><h4>'+esc(L(sp.name))+'</h4> '
+          + (done ? '<span class="pill jade">✓ '+esc(u("examined"))+'</span>'
+                  : '<button type="button" class="iconbtn" data-act="examine" data-id="'+sp.id+'" style="border-color:var(--jade); color:var(--jade-deep);">'+esc(u("examine"))+'</button>')
+          + '<p>'+esc(L(sp.desc))+'</p>'
+          + (done ? clueCardHTML(sp.clue) : '')
+          + '</div>';
+      });
+      return h + '</div>';
+    }
+    function clueCardHTML(id){
+      var c=cur().clues[id];
+      return '<div class="clue cluepop" data-cluecard="'+id+'"><h5>'+esc(L(c.title))+'</h5> '
+        + '<span class="pill '+(c.type==="scene"?"bronze":"jade")+'">'+(c.type==="scene"?esc(u("evType")):esc(u("tesType")))+'</span>'
+        + '<p>'+esc(L(c.one))+'</p></div>';
+    }
+
+    function tabBoardHTML(){
+      var c=cur(), got=collectedList(c);
+      var sel = S.boardSel || c.suspects[0]; S.boardSel=sel;
+      var h = stripHTML("board")
+        + '<p class="muted" style="margin-top:6px;">'+esc(u("boardHint"))+'</p>';
+      if(S.pickClue){
+        h += '<div class="card" style="margin-top:6px; border-color:var(--red); background:var(--red-soft); padding:7px 10px; font-size:13.5px;">'
+          + esc(u("pinningNow"))+'：<strong>'+esc(L(c.clues[S.pickClue].title))+'</strong></div>';
+      }
+      var pinsHere = got.filter(function(cid){ return S.pins[cid]===sel; });
+      h += '<div class="boardpins"><div class="row">' + faceSVG(sel,"calm","mini")
+        + '<strong>'+esc(L(ROSTER[sel].name))+'</strong><span class="pill mono">📌 '+pinsHere.length+'</span></div>'
+        + '<div class="row" style="margin-top:6px;">'
+        + (pinsHere.length ? pinsHere.map(function(cid){
+            return '<span class="pinchip'+(S.lastPin===cid?" pinpop":"")+'">'+esc(L(c.clues[cid].title))+'<button type="button" data-act="unpin" data-id="'+cid+'" aria-label="unpin">✕</button></span>';
+          }).join("") : '<span class="muted">'+esc(u("noPins"))+'</span>')
+        + '</div></div>'
+        + '<h2 class="sec">'+esc(u("clueCardsT"))+'</h2>';
+      if(!got.length) h += '<p class="muted">'+esc(u("noClues"))+'</p>';
+      h += '<div class="chipgrid">' + got.map(function(id){ return clueChipHTML(id,"board"); }).join("") + '</div>';
+      return h;
+    }
+
+    function tabAccuseHTML(){
+      var c=cur(), got=collectedList(c);
+      var h = '<h2 class="sec" style="margin-top:8px;">'+esc(u("accuseT"))+'</h2>'
+        + '<p class="muted">'+esc(u("accuseWho"))+'</p>'
+        + stripHTML("accuse")
+        + '<p class="muted" style="margin-top:10px;">'+esc(u("accuseEv"))+'</p>';
+      if(!got.length) h += '<p class="muted">'+esc(u("noClues"))+'</p>';
+      h += '<div class="chipgrid">' + got.map(function(id){ return clueChipHTML(id,"accuse"); }).join("") + '</div>';
+      var ready = S.accuseWho && S.accuseClue;
+      h += '<div style="margin-top:auto; padding-top:10px;"><button type="button" class="btn red dot" data-act="accuse" '+(ready?"":"disabled")+' style="font-size:20px;">'+esc(u("accuseBtn"))+' ドン</button>'
+        + (ready ? '' : '<p class="muted" style="text-align:center; margin:4px 0 0;">'+esc(u("accuseNeed"))+'</p>') + '</div>';
+      return h;
+    }
+
+    /* ================= VERDICT ================= */
+    function judge(){
+      var c=cur();
+      var whoOK = S.accuseWho===c.culprit, evOK = S.accuseClue===c.decisive;
+      var solved = whoOK && evOK;
+      var caseScore = solved ? 60 : (whoOK ? 30 : 0);
+      var pinIds = Object.keys(S.pins);
+      var correct = pinIds.filter(function(id){ return S.pins[id]===c.clues[id].about; }).length;
+      var boardScore = pinIds.length ? Math.round(25*correct/pinIds.length) : 0;
+      var asked = countAsked();
+      var effScore = Math.max(0, 15 - Math.max(0, asked-6));
+      var total = caseScore + boardScore + effScore;
+      var grade = total>=90 ? "S" : total>=75 ? "A" : total>=55 ? "B" : total>=35 ? "C" : "D";
+      S.result = { solved:solved, whoOK:whoOK, caseScore:caseScore, boardScore:boardScore,
+        effScore:effScore, total:total, grade:grade, asked:asked, pins:pinIds.length, correctPins:correct };
+      if(solved) S.solvedCount[c.id]=true;
+      return S.result;
+    }
+    function renderVerdict(){
+      S.screen="verdict";
+      var c=cur(), r=S.result;
+      var stampTxt = r.solved ? u("verdictSolved") : (r.whoOK ? u("verdictRightWrongEv") : u("verdictWrong"));
+      var msg = r.solved ? u("msgSolved") : (r.whoOK ? u("msgRightWrongEv") : u("msgWrong"));
+      var done = !!S.ceremonyDone;
+      function vrow(label, val, max, k){
+        return '<span class="srow srw'+k+(done?"":" pre")+'">'+label+'</span>'
+             + '<span class="v srow srw'+k+(done?"":" pre")+'" data-to="'+val+'" data-max="'+max+'">'+(done?val:0)+' / '+max+'</span>';
+      }
+      var h = '<div class="screen"><div class="card verdictbox">'
+        + '<div class="row" style="justify-content:center;">' + faceSVG(c.culprit, r.solved ? "shock" : "nervous", "") + '</div>'
+        + '<div class="stamp ok dot">'+esc(stampTxt)+'</div>'
+        + '<p style="font-size:14.5px; margin:2px 0;">'+esc(msg)+'</p>'
+        + '<h2 class="sec" style="text-align:left;">'+esc(u("truthT"))+'</h2>'
+        + '<p style="text-align:left; font-size:13.5px; margin:0;">'+esc(L(c.reveal))+'</p>'
+        + '<div class="row" style="justify-content:center; margin-top:10px;"><span class="muted">'+esc(u("gradeName"))+'</span>'
+        + '<span class="grade dot'+(done?" set":" pre")+'" id="gradeseal">'+r.grade+'</span>'
+        + '<span class="pill mono" id="totalpill">'+esc(u("scoreTotal"))+' '+(done?r.total:0)+' / 100</span></div>'
+        + '<div class="scoregrid">'
+        + vrow(esc(u("scoreCase")), r.caseScore, 60, 0)
+        + vrow(esc(u("scoreBoard"))+'（'+r.correctPins+'/'+r.pins+' '+esc(u("correctW"))+'）', r.boardScore, 25, 1)
+        + vrow(esc(u("scoreEff"))+'（'+esc(u("askedPill"))+' '+r.asked+'）', r.effScore, 15, 2)
+        + '</div>'
+        + (done ? '' : '<div style="text-align:center;"><button type="button" class="iconbtn skipbtn" data-act="skipcer">'+esc(u("skipAnim"))+'</button></div>')
+        + '</div>'
+        + '<div style="display:grid; gap:8px; margin-top:10px;">'
+        + (r.solved
+            ? (S.caseIdx+1 < CASES.length ? '<button type="button" class="btn" data-act="next">'+esc(u("nextCase"))+' →</button>' : '')
+            : '<button type="button" class="btn" data-act="continue">'+esc(u("continueCase"))+'</button>')
+        + '<div class="row"><button type="button" class="btn ghost" data-act="retry" style="flex:1;">'+esc(u("retry"))+'</button>'
+        + '<button type="button" class="btn ghost" data-act="home" style="flex:1;">'+esc(u("back"))+'</button></div>'
+        + '</div></div>';
+      app.innerHTML = h;
+      if(done){ sndStamp(); }
+      else { runCeremony(); }
+    }
+
+    /* ================= VERDICT CEREMONY (reward ritual, skippable) ================= */
+    var ceremonyTimers=[];
+    function clearCeremony(){ ceremonyTimers.forEach(function(id){ clearTimeout(id); }); ceremonyTimers=[]; }
+    function ct(fn, ms){ ceremonyTimers.push(setTimeout(fn, ms)); }
+    function countUp(el, to, max, dur, run){
+      if(!el) return;
+      var start=performance.now();
+      function step(now){
+        if(run!==S.ceremonyRun || !el.isConnected) return;
+        var p=Math.min(1,(now-start)/dur), e=1-Math.pow(1-p,3);
+        el.textContent=Math.round(to*e)+" / "+max;
+        if(p<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function runCeremony(){
+      clearCeremony();
+      S.ceremonyRun=(S.ceremonyRun||0)+1;
+      var run=S.ceremonyRun, r=S.result; if(!r) return;
+      if(fxReduced()){ finishCeremony(); return; }
+      sndStamp();
+      [0,1,2].forEach(function(k){
+        ct(function(){
+          if(run!==S.ceremonyRun) return;
+          document.querySelectorAll(".srw"+k).forEach(function(el){ el.classList.remove("pre"); el.classList.add("pop"); });
+          var v=document.querySelector(".srw"+k+".v");
+          if(v) countUp(v, parseInt(v.getAttribute("data-to"),10), parseInt(v.getAttribute("data-max"),10), 520, run);
+          sndPin();
+        }, 320+k*580);
+      });
+      ct(function(){
+        if(run!==S.ceremonyRun) return;
+        var tp=document.getElementById("totalpill"); if(!tp) return;
+        var start=performance.now();
+        (function step(now){
+          if(run!==S.ceremonyRun || !tp.isConnected) return;
+          var p=Math.min(1,(now-start)/480), e=1-Math.pow(1-p,3);
+          tp.textContent=u("scoreTotal")+" "+Math.round(r.total*e)+" / 100";
+          if(p<1) requestAnimationFrame(step);
+        })(start);
+      }, 320+3*580);
+      ct(function(){ if(run===S.ceremonyRun) landGrade(); }, 320+3*580+540);
+    }
+    function landGrade(){
+      var g=document.getElementById("gradeseal"); if(!g) return;
+      g.classList.remove("pre"); g.classList.add("land");
+      var box=document.querySelector(".verdictbox");
+      if(box){ box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); }
+      sndStamp();
+      burstAt(g, (S.result && S.result.solved) ? "confetti" : "gold");
+      if(S.result && S.result.solved){ impact("解決！", true); sndGood(); }
+      else { impact("ドン", false); }
+      S.ceremonyDone=true;
+      var sk=document.querySelector("[data-act='skipcer']"); if(sk) sk.remove();
+    }
+    function finishCeremony(){
+      clearCeremony();
+      S.ceremonyRun=(S.ceremonyRun||0)+1;
+      var r=S.result; if(!r) return;
+      document.querySelectorAll(".scoregrid .srow").forEach(function(el){
+        el.classList.remove("pre"); el.classList.remove("pop");
+        if(el.classList.contains("v")) el.textContent=el.getAttribute("data-to")+" / "+el.getAttribute("data-max");
+      });
+      var tp=document.getElementById("totalpill"); if(tp) tp.textContent=u("scoreTotal")+" "+r.total+" / 100";
+      var g=document.getElementById("gradeseal"); if(g){ g.classList.remove("pre"); g.classList.add("set"); }
+      var sk=document.querySelector("[data-act='skipcer']"); if(sk) sk.remove();
+      S.ceremonyDone=true;
+    }
+
+    /* ================= LAMP WIPE (case opening) ================= */
+    function openCaseWithLight(i, x, y){
+      if(fxReduced()){ resetCase(i); renderCase(); return; }
+      var w=document.getElementById("wipe");
+      w.style.setProperty("--wx", x+"px"); w.style.setProperty("--wy", y+"px");
+      w.className="dim";
+      setTimeout(function(){ resetCase(i); renderCase(); w.className="lit"; setTimeout(function(){ w.className=""; }, 560); }, 360);
+    }
+
+    /* ================= DRAMA (accusation theatre) ================= */
+    function runDrama(done){
+      var c=cur(), who=S.accuseWho;
+      var d=document.getElementById("drama");
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      d.innerHTML = '<div class="bar top"></div><div class="bar bot"></div>'
+        + '<div class="dface">'+faceSVG(who, "shock", "")+'</div>'
+        + '<div class="dname">'+esc(L(ROSTER[who].name))+'</div>'
+        + '<div class="point" id="dramaPoint" style="opacity:0;">'+esc(u("pointWord"))+'</div>';
+      d.className="show frozen";
+      sndTap();
+      var t1 = reduced ? 60 : 550, t2 = reduced ? 140 : 1500;
+      setTimeout(function(){
+        var p=document.getElementById("dramaPoint");
+        if(p){ p.style.opacity="1"; p.style.transition="transform .18s cubic-bezier(.2,2,.4,1)"; p.style.transform="rotate(-6deg) scale(1.15)"; }
+        sndStamp();
+      }, t1);
+      setTimeout(function(){ d.className=""; d.innerHTML=""; done(); }, t2);
+    }
+
+    /* ================= ACTIONS ================= */
+    function resetCase(i){
+      S.caseIdx=i; S.tab="ask"; S.focus=CASES[i].suspects[0]; S.boardSel=CASES[i].suspects[0];
+      S.speech=null; S.lastPin=null;
+      S.collected={}; S.asked={}; S.examined={}; S.pins={};
+      S.pickClue=null; S.accuseWho=null; S.accuseClue=null; S.result=null; S.ceremonyDone=false; clearCeremony();
+    }
+    function giveClue(id){ if(S.collected[id]) return false; S.collected[id]=true; sndClue(); impact("カチッ", true); return true; }
+
+    document.addEventListener("click", function(e){
+      if(S.screen==="verdict" && !S.ceremonyDone && e.target.closest && e.target.closest(".verdictbox")){ finishCeremony(); return; }
+      var t = e.target.closest("[data-act]");
+      if(!t) return;
+      var act=t.getAttribute("data-act");
+      if(act==="unpin"){ delete S.pins[t.getAttribute("data-id")]; sndTap(); renderCase(); return; }
+      switch(act){
+        case "open": { sndTap(); var oi=parseInt(t.getAttribute("data-i"),10); var orc=t.getBoundingClientRect(); openCaseWithLight(oi, orc.left+orc.width/2, orc.top+orc.height/2); break; }
+        case "home": sndTap(); renderHome(); break;
+        case "tab": sndTap(); S.tab=t.getAttribute("data-t"); S.pickClue=null; renderCase(); break;
+        case "focus": sndTap(); S.focus=t.getAttribute("data-id"); renderCase(); break;
+        case "boardsel": {
+          var target=t.getAttribute("data-id");
+          if(S.pickClue){ S.pins[S.pickClue]=target; S.lastPin=S.pickClue; S.pickClue=null; S.boardSel=target; sndPin(); impact("ピッ", true); }
+          else { S.boardSel=target; sndTap(); }
+          renderCase(); break;
+        }
+        case "ask": {
+          var sid=t.getAttribute("data-id"), qi=parseInt(t.getAttribute("data-q"),10);
+          var key=S.caseIdx+":"+sid+":"+qi, q=cur().interviews[sid][qi];
+          var rect=t.getBoundingClientRect();
+          var newClue=null;
+          if(!S.asked[key]){ S.asked[key]=true; if(q.clue && giveClue(q.clue)) newClue=q.clue; }
+          else sndTap();
+          S.speech={ who:sid, text:L(q.a), tense:!!q.tense };
+          renderCase();
+          if(newClue){ flyClue(rect, L(cur().clues[newClue].title)); setTimeout(function(){ clueBurst(newClue); }, 60); }
+          break;
+        }
+        case "examine": {
+          var spid=t.getAttribute("data-id");
+          var rect2=t.getBoundingClientRect();
+          S.examined[S.caseIdx+":"+spid]=true;
+          var sp=cur().scenes.filter(function(x){return x.id===spid;})[0];
+          var nc=null;
+          if(sp && giveClue(sp.clue)) nc=sp.clue;
+          renderCase();
+          if(nc){ flyClue(rect2, L(cur().clues[nc].title)); setTimeout(function(){ clueBurst(nc); }, 60); }
+          break;
+        }
+        case "pickclue": S.pickClue=(S.pickClue===t.getAttribute("data-id")?null:t.getAttribute("data-id")); if(S.pickClue) sndPin(); renderCase(); break;
+        case "accusewho": sndTap(); S.accuseWho=t.getAttribute("data-id"); renderCase(); break;
+        case "accuseclue": sndTap(); S.accuseClue=t.getAttribute("data-id"); renderCase(); break;
+        case "accuse": runDrama(function(){ judge(); renderVerdict(); }); break;
+        case "continue": sndTap(); S.tab="board"; renderCase(); break;
+        case "retry": sndTap(); resetCase(S.caseIdx); renderCase(); break;
+        case "next": sndTap(); resetCase(S.caseIdx+1); renderCase(); break;
+      }
+    });
+
+    /* ================= LANGUAGE ================= */
+    function applyLangChrome(){
+      document.getElementById("apptitle").textContent = (S.lang==="zh" ? "玉降夜案" : u("appTitle"));
+      document.getElementById("appsub").textContent = (S.lang==="zh" ? "JADEFALL NIGHT DETECTIVE" : "玉降夜案 · JADEFALL");
+      document.getElementById("langcur").textContent = u("langName");
+      document.documentElement.lang = (S.lang==="zh" ? "zh-Hant" : S.lang==="ja" ? "ja" : S.lang==="ko" ? "ko" : "en");
+      var sb=document.getElementById("soundbtn");
+      sb.textContent = S.sound ? u("soundOn") : u("soundOff");
+      var btns=document.querySelectorAll("#langrow button");
+      btns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-lang")===S.lang); });
+    }
+    function rerender(){
+      if(S.screen==="home") renderHome();
+      else if(S.screen==="verdict") renderVerdict();
+      else renderCase();
+    }
+    document.getElementById("langbtn").addEventListener("click", function(){
+      var row=document.getElementById("langrow");
+      var open=row.classList.toggle("open");
+      this.setAttribute("aria-expanded", open);
+      sndTap();
+    });
+    document.getElementById("langrow").addEventListener("click", function(e){
+      var b=e.target.closest("[data-lang]"); if(!b) return;
+      S.lang=b.getAttribute("data-lang");
+      try{ localStorage.setItem("yean-lang", S.lang); }catch(err){}
+      document.getElementById("langrow").classList.remove("open");
+      applyLangChrome(); rerender(); sndTap();
+    });
+    var soundBtn=document.getElementById("soundbtn");
+    soundBtn.addEventListener("click", function(){
+      S.sound=!S.sound;
+      this.setAttribute("aria-pressed", S.sound);
+      this.textContent = S.sound ? u("soundOn") : u("soundOff");
+      if(S.sound) sndTap();
+    });
+
+    applyLangChrome();
+    renderHome();
+
+    /* ================= NIGHTFALL INTRO ================= */
+    (function(){
+      var intro=document.getElementById("intro");
+      if(!intro) return;
+      document.getElementById("introtitle").textContent = (S.lang==="zh" ? "玉降夜案" : u("appTitle"));
+      document.getElementById("introsub").textContent = (S.lang==="zh" ? "JADEFALL NIGHT DETECTIVE" : "玉降夜案 · JADEFALL NIGHT DETECTIVE");
+      document.getElementById("introhint").textContent = u("tapEnter");
+      if(fxReduced()){ intro.remove(); return; }
+      var lifted=false;
+      function lift(){ if(lifted) return; lifted=true; intro.classList.add("lift"); setTimeout(function(){ if(intro.parentNode) intro.remove(); }, 780); }
+      intro.addEventListener("click", lift);
+      setTimeout(lift, 1500);
+    })();
+    </script>
+  
+<!-- DAWN TESTER UNLOCK (canon: TESTER UNLOCK CODE, DAWN222) -->
+<style>
+.dawn-redeem{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;min-width:0;margin:8px auto;padding:7px 9px;border:1px solid rgba(160,140,90,.45);border-radius:10px;background:rgba(20,18,12,.55);font-size:12px;line-height:1.35;box-sizing:border-box}
+.dawn-redeem .dr-label{font-weight:700;letter-spacing:.04em;opacity:.85;white-space:nowrap}
+.dawn-redeem input{flex:1 1 110px;min-width:0;max-width:190px;padding:6px 8px;border-radius:7px;border:1px solid rgba(160,140,90,.5);background:rgba(0,0,0,.35);color:inherit;font-size:12px;text-transform:uppercase}
+.dawn-redeem button{flex:0 0 auto;padding:6px 10px;border-radius:7px;border:1px solid rgba(160,140,90,.6);background:rgba(120,95,40,.35);color:inherit;font-size:12px;cursor:pointer;min-height:32px}
+.dawn-redeem .dr-msg{flex:1 1 100%;min-width:0;word-break:break-word;opacity:.95}
+.dawn-redeem .dr-msg.ok{color:#9fe08a}.dawn-redeem .dr-msg.bad{color:#ff9d8a}
+.dawn-redeem .dr-state{opacity:.85;white-space:nowrap}
+</style>
+<script>
+(function(){
+"use strict";
+var FLAG="dawn-tester-unlock", LANGKEY="yean-lang";
+var S={
+ zh:{label:"兌換碼",btn:"兌換",ph:"輸入兌換碼",ok:"✓ 測試解鎖已開啟 — 付費面已切換為測試購買",bad:"✗ 兌換碼無效",on:"測試解鎖：開啟中",clear:"清除測試解鎖",cleared:"已清除測試解鎖",testBuy:"測試購買"},
+ en:{label:"Redeem code",btn:"Redeem",ph:"Enter code",ok:"✓ Tester unlock on — paid surfaces now use Test purchase",bad:"✗ Invalid code",on:"Tester unlock: ON",clear:"Clear tester unlock",cleared:"Tester unlock cleared",testBuy:"Test purchase"},
+ ja:{label:"交換コード",btn:"交換",ph:"コードを入力",ok:"✓ テスト解錠オン — 有料面はテスト購入に切替",bad:"✗ コードが無効です",on:"テスト解錠：オン",clear:"テスト解錠を解除",cleared:"テスト解錠を解除しました",testBuy:"テスト購入"},
+ ko:{label:"교환 코드",btn:"교환",ph:"코드 입력",ok:"✓ 테스터 잠금 해제됨 — 유료 화면이 테스트 구매로 전환",bad:"✗ 코드가 올바르지 않습니다",on:"테스터 해제: 켜짐",clear:"테스터 해제 지우기",cleared:"테스터 해제를 지웠습니다",testBuy:"테스트 구매"}
+};
+function curLang(){try{var v=localStorage.getItem(LANGKEY)||"";if(v.indexOf("en")===0)return"en";if(v.indexOf("ja")===0)return"ja";if(v.indexOf("ko")===0)return"ko";if(v)return"zh";}catch(e){}var h=(document.documentElement.lang||"").toLowerCase();if(h.indexOf("en")===0)return"en";if(h.indexOf("ja")===0)return"ja";if(h.indexOf("ko")===0)return"ko";return"zh";}
+function unlocked(){try{return !!localStorage.getItem(FLAG);}catch(e){return false;}}
+window.dawnTesterUnlocked=unlocked;
+function fire(){try{document.dispatchEvent(new CustomEvent("dawn-tester-change",{detail:{unlocked:unlocked()}}));}catch(e){}}
+function scanPacks(){var t=S[curLang()];document.querySelectorAll("[data-pack-buy]").forEach(function(b){if(b.getAttribute("data-dawn-orig")===null)b.setAttribute("data-dawn-orig",b.textContent);if(unlocked()){if(b.textContent!==t.testBuy)b.textContent=t.testBuy;b.setAttribute("data-dawn-tester","1");}else{var orig=b.getAttribute("data-dawn-orig");if(orig!==null&&b.textContent!==orig)b.textContent=orig;b.removeAttribute("data-dawn-tester");}});}
+var box=null,msgEl=null,lastLang=null;
+function render(msg,kind){
+ var t=S[curLang()];lastLang=curLang();if(!box)return;
+ box.innerHTML="";
+ var lab=document.createElement("span");lab.className="dr-label";lab.textContent=t.label;box.appendChild(lab);
+ if(unlocked()){
+   var st=document.createElement("span");st.className="dr-state";st.textContent=t.on;box.appendChild(st);
+   var cl=document.createElement("button");cl.type="button";cl.id="dawnRedeemClear";cl.textContent=t.clear;
+   cl.addEventListener("click",function(){try{localStorage.removeItem(FLAG);}catch(e){}fire();render(S[curLang()].cleared,"ok");scanPacks();});
+   box.appendChild(cl);
+ }else{
+   var inp=document.createElement("input");inp.id="dawnRedeemInput";inp.type="text";inp.placeholder=t.ph;inp.autocomplete="off";inp.setAttribute("aria-label",t.label);
+   inp.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();go();}});
+   box.appendChild(inp);
+   var btn=document.createElement("button");btn.type="button";btn.id="dawnRedeemBtn";btn.textContent=t.btn;
+   btn.addEventListener("click",go);box.appendChild(btn);
+   function go(){var v=(inp.value||"").trim().toUpperCase();if(v==="DAWN222"){try{localStorage.setItem(FLAG,"1");}catch(e){}fire();render(S[curLang()].ok,"ok");scanPacks();}else{render(S[curLang()].bad,"bad");}}
+ }
+ if(msg){msgEl=document.createElement("span");msgEl.className="dr-msg "+(kind||"");msgEl.id="dawnRedeemMsg";msgEl.textContent=msg;box.appendChild(msgEl);}
+}
+function mount(){
+ if(box)return true;
+ var after=null;
+ var dl=document.querySelector("[data-lang]");
+ if(dl){after=dl.closest(".langbar,.langseg,.langs,.langrow")||dl.parentElement;}
+ if(!after){var sel=document.getElementById("langSel");if(sel)after=sel;}
+ if(!after){var lb=document.querySelector(".langBtn");if(lb)after=lb.closest(".ctrls")||lb.parentElement;}
+ if(!after){after=document.querySelector("header,.topstrip,.head,.topbar");}
+ try{var gd=0;while(after&&after.parentElement&&gd<4){var ps=getComputedStyle(after.parentElement);if((ps.display==="flex"||ps.display==="inline-flex")&&ps.flexDirection.indexOf("row")===0){after=after.parentElement;gd++;}else break;}}catch(e){}
+ box=document.createElement("div");box.className="dawn-redeem";box.id="dawnRedeem";
+ if(after&&after.parentNode){after.parentNode.insertBefore(box,after.nextSibling);}
+ else{box.style.position="fixed";box.style.left="8px";box.style.bottom="8px";box.style.zIndex="9999";box.style.maxWidth="calc(100vw - 16px)";document.body.appendChild(box);}
+ render();scanPacks();
+ try{new MutationObserver(function(){scanPacks();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+ setInterval(function(){if(curLang()!==lastLang)render();},800);
+ return true;
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){mount();});
+else mount();
+setTimeout(mount,600);setTimeout(mount,1800);
+})();
+</script>
+<!-- /DAWN TESTER UNLOCK -->
+
+</body>
+</html>
