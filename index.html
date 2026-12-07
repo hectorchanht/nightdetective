@@ -176,13 +176,29 @@
       #drama.frozen .dface{filter:saturate(.4) contrast(1.15);}
       #drama .point{font-family:"DotGothic16",sans-serif;font-size:min(20vw,84px);color:var(--red);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink);transform:rotate(-6deg);}
       #drama .dname{font-weight:900;font-size:20px;letter-spacing:.1em;}
-      .flychip{position:fixed;z-index:80;background:var(--panel);border:2px solid var(--bronze);border-radius:999px;padding:5px 12px;font-weight:900;font-size:13px;box-shadow:var(--shadow);pointer-events:none;white-space:nowrap;}
       /* ---------- screen entrance & idle life ---------- */
-      .screen{animation:screenin .26s ease both;}
+      /* GAME FOCUS LOCK: the entrance plays only when the screen changes (home → case → verdict), never on an in-case re-render */
+      .screen.enter{animation:screenin .26s ease both;}
+      /* a new clue lights the clue pill in place: colour only, no size change, nothing over the board */
+      #cluepill.got{background:var(--jade-soft);border-color:var(--jade);color:var(--jade-deep);}
+
+      /* ---------- difficulty (home) ---------- */
+      .diffrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px;}
+      .diffbtn{min-height:44px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:4px 4px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;}
+      .diffbtn b{font-size:15px;font-weight:900;letter-spacing:.06em;}
+      .diffbtn small{font-family:"Space Mono",monospace;font-size:9.5px;color:var(--ink2);font-weight:700;}
+      .diffbtn[aria-checked="true"]{border-color:var(--jade);background:var(--jade-soft);box-shadow:0 3px 0 var(--jade);}
+      .diffbtn[data-diff="hell"]{border-style:dashed;}
+      .diffbtn[data-diff="hell"] b{color:var(--red);}
+      .diffbtn[data-diff="hell"][aria-checked="true"]{border-style:solid;border-color:var(--red);background:var(--red-soft);box-shadow:0 3px 0 var(--red);}
+      .diffnote{margin:3px 0 0;font-size:11.5px;color:var(--ink2);}
+      /* shared lock toggle, themed to the case-file palette (component stays the shared one) */
+      .topstrip .dawn-lock-toggle{--dfl-on:var(--jade);--dfl-on-ink:#fff;background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:10px;}
+      .pill.hell{background:var(--red-soft);border-color:var(--red);color:var(--red);border-style:dashed;}
       @keyframes screenin{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:none;}}
       .stage .facebox{animation:breathe 3.4s ease-in-out infinite;}
       @keyframes breathe{0%,100%{transform:translateY(0);}50%{transform:translateY(-2.5px);}}
-      .bubble .speech{animation:speechin .3s ease both;}
+      .bubble .speech.said{animation:speechin .3s ease both;}
       @keyframes speechin{from{opacity:.4;transform:scale(.985);}to{opacity:1;transform:scale(1);}}
       .hero{position:relative;}
       .hero::after{content:"";position:absolute;top:-6px;right:2px;width:86px;height:86px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(233,185,73,.5) 0%,rgba(233,185,73,.16) 42%,transparent 68%);animation:lampflk 3.1s ease-in-out infinite;}
@@ -244,7 +260,7 @@
       .skipbtn{margin-top:8px;min-height:36px;}
 
       @media (prefers-reduced-motion: reduce){
-        #impact .word,.stamp.ok,.cluepop,.pinpop,.expr-shock,.screen,.stage .facebox,.bubble .speech,.hero::after,#intro .moon,#intro .lampglow,#intro .intitle,#intro .insub,#intro .inhint,.scoregrid .pop,.grade.land,.verdictbox.shake{animation:none !important;}
+        #impact .word,.stamp.ok,.cluepop,.pinpop,.expr-shock,.screen.enter,.stage .facebox,.bubble .speech.said,.hero::after,#intro .moon,#intro .lampglow,#intro .intitle,#intro .insub,#intro .inhint,.scoregrid .pop,.grade.land,.verdictbox.shake{animation:none !important;}
         .expr-nervous .pupils,.expr-nervous .sweat,.face-bakeneko.expr-nervous .ear-l,.face-bakeneko.expr-nervous .ear-r,.face-tamamo.expr-nervous .ear-l,.face-tamamo.expr-nervous .ear-r,.face-bakeneko.expr-nervous .bell,.face-tengu.expr-nervous .nose,.face-kappa.expr-nervous .dishwater,.face-oni.expr-nervous svg{animation:none !important;}
       }
     </style>
@@ -608,9 +624,34 @@
       langName:{zh:"繁中", en:"EN", ja:"日本語", ko:"한국어"},
       skipAnim:{zh:"跳過動畫 ▸", en:"Skip animation ▸", ja:"アニメをスキップ ▸", ko:"애니메이션 건너뛰기 ▸"},
       tapEnter:{zh:"點按進入夜案", en:"Tap to enter Night Detective", ja:"タップして夜案へ", ko:"탭하여 야안으로"},
-      clueImpact:{zh:"咔嚓！", en:"CLICK!", ja:"カチッ", ko:"찰칵!"}
+      clueImpact:{zh:"咔嚓！", en:"CLICK!", ja:"カチッ", ko:"찰칵!"},
+      diffT:{zh:"夜之深淺", en:"HOW DARK THE NIGHT", ja:"夜の深さ", ko:"밤의 깊이"},
+      diffFree:{zh:"免費問", en:"free asks", ja:"無料質問", ko:"무료 질문"},
+      diffAcc:{zh:"指認", en:"accuse", ja:"指認", ko:"지목"},
+      diffUnl:{zh:"不限", en:"∞", ja:"無制限", ko:"무제한"},
+      diffNote:{zh:"地獄夜：只得 3 條免費問題、每多一問扣 3 分、只容一次指認、不提示哪題有線索、評級更嚴。", en:"Hell Night: only 3 free questions, −3 per extra question, ONE accusation, no clue hints, stricter grades.", ja:"地獄夜：無料質問は3つ、追加1問ごとに−3、指認は一度きり、手がかりの気配なし、評価も厳格。", ko:"지옥야: 무료 질문 3개, 추가 질문마다 −3, 지목은 단 한 번, 단서 힌트 없음, 평가도 엄격."},
+      accLeft:{zh:"餘下指認", en:"Accusations left", ja:"残り指認", ko:"남은 지목"},
+      accSpent:{zh:"地獄夜只容一次指認——此案已失。重查此案，由頭再來。", en:"Hell Night allows one accusation — this case is lost. Re-investigate from the start.", ja:"地獄夜の指認は一度きり——この事件は失われた。最初から再調査せよ。", ko:"지옥야는 지목이 단 한 번——이 사건은 실패했다. 처음부터 재조사하라."},
+      verdictLost:{zh:"夜盡案失", en:"CASE LOST", ja:"夜明け、事件は闇へ", ko:"사건 실패"},
+      lockOn:{zh:"已鎖定畫面（點按解鎖）", en:"Screen locked (tap to unlock)", ja:"画面ロック中（タップで解除）", ko:"화면 잠김 (탭하여 해제)"},
+      lockOff:{zh:"畫面未鎖（點按鎖定）", en:"Screen unlocked (tap to lock)", ja:"画面ロック解除中（タップでロック）", ko:"화면 잠금 해제 (탭하여 잠금)"}
     };
+    /* ================= DIFFICULTY (player-chosen, home screen) =================
+       One table; judge(), the Ask tab and the Accuse tab are its only readers.
+       捕快 = the original numbers. 地獄夜 = the real top tier. */
+    var DIFFS = {
+      apprentice:{ name:{zh:"見習", en:"Apprentice", ja:"見習い", ko:"견습"},
+        freeAsks:10, askCost:1, accusations:0, hints:true, grades:[85,70,50,30] },
+      normal:{ name:{zh:"捕快", en:"Constable", ja:"捕吏", ko:"포졸"},
+        freeAsks:6, askCost:1, accusations:0, hints:true, grades:[90,75,55,35] },
+      hell:{ name:{zh:"地獄夜", en:"Hell Night", ja:"地獄夜", ko:"지옥야"},
+        freeAsks:3, askCost:3, accusations:1, hints:false, grades:[95,85,65,45] }
+    };
+    var DIFF_ORDER = ["apprentice","normal","hell"];
+    var DIFF_KEY = "yean-diff-v1";
     </script>
+    <!-- GAME FOCUS LOCK — the one shared Dawn component (dawnstudio.app/lib/dawn-focus-lock/v1), config only here -->
+    <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
     <script>
     "use strict";
     /* ================= STATE ================= */
@@ -623,8 +664,29 @@
       focus:null, boardSel:null, speech:null, lastPin:null,
       collected:{}, asked:{}, examined:{},
       pins:{}, pickClue:null, accuseWho:null, accuseClue:null,
-      result:null, solvedCount:{}, caseResults:{}, progress:{}, liveCaseId:null
+      result:null, solvedCount:{}, caseResults:{}, progress:{}, liveCaseId:null,
+      diff:"normal", accused:0, fresh:{}
     };
+    try{ var savedDiff=localStorage.getItem(DIFF_KEY); if(savedDiff && DIFFS[savedDiff]) S.diff=savedDiff; }catch(e){}
+    function D(){ return DIFFS[S.diff] || DIFFS.normal; }
+    function accusationsLeft(){ var n=D().accusations; return n ? Math.max(0, n-(S.accused||0)) : Infinity; }
+
+    /* ================= GAME FOCUS LOCK (shared Dawn component) ================= */
+    var FL=null;
+    function lockMount(){
+      if(FL || !window.DawnFocusLock) return FL;
+      try{
+        FL=DawnFocusLock.mount(document.querySelector(".topstrip-in"), {
+          inline:true, surface:document.getElementById("app"),
+          label:function(locked){ return u(locked ? "lockOn" : "lockOff"); }
+        });
+        FL.el.id="locktoggle";
+      }catch(e){ FL=null; }
+      if(!FL && window.console) console.warn("[nightdetective] focus lock unavailable");
+      return FL;
+    }
+    function roundStart(){ if(lockMount()) FL.roundStart(); }
+    function roundEnd(){ if(lockMount()) FL.roundEnd(); }
     /* ================= PERSISTENT SAVE (yean-save-v1) ================= */
     var SAVE_KEY = "yean-save-v1";
     function saveClone(o){ try{ return JSON.parse(JSON.stringify(o||{})); }catch(e){ return {}; } }
@@ -636,7 +698,8 @@
             collected:saveClone(S.collected),
             asked:saveClone(S.asked),
             examined:saveClone(S.examined),
-            pins:saveClone(S.pins)
+            pins:saveClone(S.pins),
+            accused:S.accused||0
           };
         }
         var data={ v:1, solvedCount:S.solvedCount||{}, caseResults:S.caseResults||{}, progress:S.progress||{} };
@@ -758,34 +821,7 @@
       return "calm";
     }
 
-    /* ================= CLUE FLY ANIMATION ================= */
-    function flyClue(fromRect, title){
-      var pill = document.getElementById("cluepill");
-      if(!pill || !fromRect) return;
-      var to = pill.getBoundingClientRect();
-      var chip = document.createElement("div");
-      chip.className="flychip"; chip.textContent="🃏 "+title;
-      chip.style.left=(fromRect.left+fromRect.width/2-40)+"px";
-      chip.style.top=(fromRect.top)+"px";
-      document.body.appendChild(chip);
-      try{
-        var dx = (to.left+to.width/2)-(fromRect.left+fromRect.width/2);
-        var dy = to.top-fromRect.top;
-        chip.animate([
-          { transform:"translate(0,0) scale(1) rotate(-4deg)", opacity:1 },
-          { transform:"translate("+dx+"px,"+dy+"px) scale(.45) rotate(3deg)", opacity:.75 }
-        ], { duration:650, easing:"cubic-bezier(.3,.7,.3,1)" }).onfinish = function(){ chip.remove(); };
-      }catch(e){ setTimeout(function(){ chip.remove(); }, 650); }
-      setTimeout(function(){ if(chip.parentNode) chip.remove(); }, 900);
-    }
-
-    /* ================= PARTICLE SIGNATURES (one per clue) ================= */
-    var CLUE_FX = {
-      "seat-scratches":"slash", "paw-prints":"paw", "gold-dust":"gold", "bell-sound":"rings",
-      "jade-lore":"jade", "lock-intact":"clink", "kappa-hand":"drops", "window-feather":"featherCalm",
-      "feather-wick":"emberWick", "fan-print":"fanArc", "wet-moss":"moss", "wind-shade":"shadeRipple",
-      "gust-heard":"soundWave", "lost-fan":"fanTrail", "fox-ash":"flame", "oni-palm":"thud"
-    };
+    /* ================= PARTICLES (round end only: verdict grade seal) ================= */
     var fxC=document.getElementById("fx"), fxX=fxC.getContext("2d");
     var parts=[], fxRun=false, fxLast=0;
     function fxSize(){ fxC.width=window.innerWidth; fxC.height=window.innerHeight; }
@@ -926,24 +962,13 @@
       }
     }
     function burstAt(el, kind){ if(!el) return; var r=el.getBoundingClientRect(); burstFX(kind, r.left+r.width/2, r.top+r.height/2); }
-    function clueBurst(id){
-      var kind=CLUE_FX[id]; if(!kind) return;
-      var card=document.querySelector('[data-cluecard="'+id+'"]');
-      var anchor = card || document.querySelector(".bubble .speech") || document.querySelector(".stage");
-      burstAt(anchor, kind);
-      if(anchor && cur().clues[id] && cur().clues[id].decisive){
-        var r=anchor.getBoundingClientRect();
-        setTimeout(function(){ burstFX("rings", r.left+r.width/2, r.top+r.height/2); }, 180);
-      }
-    }
-
     /* ================= RENDER: SHELL PARTS ================= */
     function caseHeadHTML(){
       var c=cur();
       var got=collectedList(c).length, total=clueCount(c);
       return '<div class="casehead"><div class="row">'
-        + '<span class="pill bronze">'+esc(L(c.no))+'</span><span class="pill">'+esc(L(c.place))+'</span><span class="pill jade">'+esc(L(c.difficulty))+'</span>'
-        + '<span class="pill mono" id="cluepill">'+esc(u("progress"))+' '+got+'/'+total+'</span>'
+        + '<span class="pill bronze">'+esc(L(c.no))+'</span><span class="pill">'+esc(L(c.place))+'</span><span class="pill '+(S.diff==="hell"?"hell":"jade")+'" id="tierpill">'+esc(L(c.difficulty))+' · '+esc(L(D().name))+'</span>'
+        + '<span class="pill mono'+(S.fresh.clue?" got":"")+'" id="cluepill">'+esc(u("progress"))+' '+got+'/'+total+'</span>'
         + '<span class="pill mono">'+esc(u("askedPill"))+' '+countAsked()+'</span>'
         + '<span class="pill mono">'+esc(u("pinsPill"))+' '+Object.keys(S.pins).length+'</span></div>'
         + '<h2>'+esc(L(c.title))+'</h2><p class="one">'+esc(L(c.one))+'</p></div>';
@@ -981,9 +1006,10 @@
 
     /* ================= RENDER: HOME ================= */
     function renderHome(){
-      S.screen="home";
       var zh = S.lang==="zh";
-      var h = '<div class="screen"><section class="hero">'
+      var enter = S.screen!=="home" || !app.firstChild;
+      S.screen="home";
+      var h = '<div class="screen'+(enter?" enter":"")+'"><section class="hero">'
         + '<p class="big">'+ (zh ? '玉降<span class="r">夜案</span>' : esc(u("appTitle"))) +'</p>'
         + '<p>'+esc(u("tagline"))+'</p></section>'
         + '<h2 class="sec">'+esc(u("rulesT"))+'</h2>'
@@ -993,6 +1019,15 @@
         + '<div class="rl"><b>'+esc(u("r3t"))+'</b>'+esc(u("r3"))+'</div>'
         + '<div class="rl"><b>'+esc(u("r4t"))+'</b>'+esc(u("r4"))+'</div>'
         + '</div>'
+        + '<h2 class="sec">'+esc(u("diffT"))+'</h2>'
+        + '<div class="diffrow" role="radiogroup" aria-label="'+esc(u("diffT"))+'">'
+        + DIFF_ORDER.map(function(k){
+            var d=DIFFS[k];
+            return '<button type="button" class="diffbtn" role="radio" data-act="diff" data-diff="'+k+'" aria-checked="'+(S.diff===k)+'">'
+              + '<b>'+esc(L(d.name))+'</b><small>'+esc(u("diffFree"))+' '+d.freeAsks+' · −'+d.askCost+'</small><small>'+esc(u("diffAcc"))+' '+(d.accusations||esc(u("diffUnl")))+'</small></button>';
+          }).join("")
+        + '</div>'
+        + (S.diff==="hell" ? '<p class="diffnote">'+esc(u("diffNote"))+'</p>' : '')
         + '<h2 class="sec">'+esc(u("caseFiles"))+'</h2>';
       CASES.forEach(function(c, i){
         var solved = !!S.solvedCount[c.id];
@@ -1014,14 +1049,16 @@
 
     /* ================= RENDER: CASE ================= */
     function renderCase(){
+      var enter = S.screen!=="case";
       S.screen="case";
-      var h = '<div class="screen">' + caseHeadHTML();
+      var h = '<div class="screen'+(enter?" enter":"")+'">' + caseHeadHTML();
       if(S.tab==="ask") h += tabAskHTML();
       else if(S.tab==="scene") h += tabSceneHTML();
       else if(S.tab==="board") h += tabBoardHTML();
       else h += tabAccuseHTML();
       h += tabbarHTML() + '</div>';
       app.innerHTML = h;
+      S.fresh={}; S.lastPin=null;   /* one-shot feedback: it plays once, never again on the next tap */
     }
 
     function tabAskHTML(){
@@ -1034,13 +1071,13 @@
         + faceSVG(id, currentExpr(id), "")
         + '<div class="who">'+esc(L(r.name))+'</div><div class="kind">'+esc(L(r.kind))+'</div></div>'
         + '<div class="bubble"><div class="trait">'+esc(u("tapSuspect"))+'</div>'
-        + '<div class="speech">'+esc(speech)+'</div></div></div>'
+        + '<div class="speech'+(S.fresh.speech?" said":"")+'">'+esc(speech)+'</div></div></div>'
         + '<div class="qlist">';
       (c.interviews[id]||[]).forEach(function(q, qi){
         var key=S.caseIdx+":"+id+":"+qi, asked=!!S.asked[key];
         h += '<button type="button" class="qbtn'+(asked?" asked":"")+'" data-act="ask" data-id="'+id+'" data-q="'+qi+'">'
           + (asked?"✓ ":"？") + esc(L(q.q))
-          + (q.clue && !asked ? '<small>'+esc(u("mayClue"))+'</small>' : '') + '</button>';
+          + (q.clue && !asked && D().hints ? '<small>'+esc(u("mayClue"))+'</small>' : '') + '</button>';
       });
       return h + '</div>';
     }
@@ -1061,7 +1098,7 @@
     }
     function clueCardHTML(id){
       var c=cur().clues[id];
-      return '<div class="clue cluepop" data-cluecard="'+id+'"><h5>'+esc(L(c.title))+'</h5> '
+      return '<div class="clue'+(S.fresh.clue===id?" cluepop":"")+'" data-cluecard="'+id+'"><h5>'+esc(L(c.title))+'</h5> '
         + '<span class="pill '+(c.type==="scene"?"bronze":"jade")+'">'+(c.type==="scene"?esc(u("evType")):esc(u("tesType")))+'</span>'
         + '<p>'+esc(L(c.one))+'</p></div>';
     }
@@ -1097,8 +1134,15 @@
         + '<p class="muted" style="margin-top:10px;">'+esc(u("accuseEv"))+'</p>';
       if(!got.length) h += '<p class="muted">'+esc(u("noClues"))+'</p>';
       h += '<div class="chipgrid">' + got.map(function(id){ return clueChipHTML(id,"accuse"); }).join("") + '</div>';
+      var left = accusationsLeft();
+      if(left===0){
+        return h + '<div style="margin-top:auto; padding-top:10px;"><p class="muted" id="accspent" style="text-align:center; margin:0 0 6px; color:var(--red);">'+esc(u("accSpent"))+'</p>'
+          + '<button type="button" class="btn ghost" data-act="retry">'+esc(u("retry"))+'</button></div>';
+      }
       var ready = S.accuseWho && S.accuseClue;
-      h += '<div style="margin-top:auto; padding-top:10px;"><button type="button" class="btn red dot" data-act="accuse" '+(ready?"":"disabled")+' style="font-size:20px;">'+esc(u("accuseBtn"))+' ドン</button>'
+      h += '<div style="margin-top:auto; padding-top:10px;">'
+        + (left!==Infinity ? '<p class="muted" id="accleft" style="text-align:center; margin:0 0 4px;">'+esc(u("accLeft"))+' '+left+'</p>' : '')
+        + '<button type="button" class="btn red dot" data-act="accuse" '+(ready?"":"disabled")+' style="font-size:20px;">'+esc(u("accuseBtn"))+' ドン</button>'
         + (ready ? '' : '<p class="muted" style="text-align:center; margin:4px 0 0;">'+esc(u("accuseNeed"))+'</p>') + '</div>';
       return h;
     }
@@ -1113,32 +1157,38 @@
       var correct = pinIds.filter(function(id){ return S.pins[id]===c.clues[id].about; }).length;
       var boardScore = pinIds.length ? Math.round(25*correct/pinIds.length) : 0;
       var asked = countAsked();
-      var effScore = Math.max(0, 15 - Math.max(0, asked-6));
+      var d = D();
+      var effScore = Math.max(0, 15 - Math.max(0, asked-d.freeAsks)*d.askCost);
       var total = caseScore + boardScore + effScore;
-      var grade = total>=90 ? "S" : total>=75 ? "A" : total>=55 ? "B" : total>=35 ? "C" : "D";
+      var gt = d.grades;
+      var grade = total>=gt[0] ? "S" : total>=gt[1] ? "A" : total>=gt[2] ? "B" : total>=gt[3] ? "C" : "D";
+      S.accused = (S.accused||0) + 1;
+      var lost = !solved && accusationsLeft()===0;
       S.result = { solved:solved, whoOK:whoOK, caseScore:caseScore, boardScore:boardScore,
-        effScore:effScore, total:total, grade:grade, asked:asked, pins:pinIds.length, correctPins:correct };
+        effScore:effScore, total:total, grade:grade, asked:asked, pins:pinIds.length, correctPins:correct, diff:S.diff, lost:lost };
       if(solved){
         S.solvedCount[c.id]=true;
         var prevRes = S.caseResults[c.id];
         if(!prevRes || total>=prevRes.total){
-          S.caseResults[c.id]={ grade:grade, total:total, caseScore:caseScore, boardScore:boardScore, effScore:effScore, solved:true };
+          S.caseResults[c.id]={ grade:grade, total:total, caseScore:caseScore, boardScore:boardScore, effScore:effScore, solved:true, diff:S.diff };
         }
       }
       saveGame();
       return S.result;
     }
     function renderVerdict(){
+      var enter = S.screen!=="verdict";
       S.screen="verdict";
+      roundEnd();
       var c=cur(), r=S.result;
-      var stampTxt = r.solved ? u("verdictSolved") : (r.whoOK ? u("verdictRightWrongEv") : u("verdictWrong"));
-      var msg = r.solved ? u("msgSolved") : (r.whoOK ? u("msgRightWrongEv") : u("msgWrong"));
+      var stampTxt = r.solved ? u("verdictSolved") : r.lost ? u("verdictLost") : (r.whoOK ? u("verdictRightWrongEv") : u("verdictWrong"));
+      var msg = r.solved ? u("msgSolved") : r.lost ? u("accSpent") : (r.whoOK ? u("msgRightWrongEv") : u("msgWrong"));
       var done = !!S.ceremonyDone;
       function vrow(label, val, max, k){
         return '<span class="srow srw'+k+(done?"":" pre")+'">'+label+'</span>'
              + '<span class="v srow srw'+k+(done?"":" pre")+'" data-to="'+val+'" data-max="'+max+'">'+(done?val:0)+' / '+max+'</span>';
       }
-      var h = '<div class="screen"><div class="card verdictbox">'
+      var h = '<div class="screen'+(enter?" enter":"")+'"><div class="card verdictbox">'
         + '<div class="row" style="justify-content:center;">' + faceSVG(c.culprit, r.solved ? "shock" : "nervous", "") + '</div>'
         + '<div class="stamp ok dot">'+esc(stampTxt)+'</div>'
         + '<p style="font-size:14.5px; margin:2px 0;">'+esc(msg)+'</p>'
@@ -1157,7 +1207,7 @@
         + '<div style="display:grid; gap:8px; margin-top:10px;">'
         + (r.solved
             ? (S.caseIdx+1 < CASES.length ? '<button type="button" class="btn" data-act="next">'+esc(u("nextCase"))+' →</button>' : '')
-            : '<button type="button" class="btn" data-act="continue">'+esc(u("continueCase"))+'</button>')
+            : (r.lost ? '' : '<button type="button" class="btn" data-act="continue">'+esc(u("continueCase"))+'</button>'))
         + '<div class="row"><button type="button" class="btn ghost" data-act="retry" style="flex:1;">'+esc(u("retry"))+'</button>'
         + '<button type="button" class="btn ghost" data-act="home" style="flex:1;">'+esc(u("back"))+'</button></div>'
         + '</div></div>';
@@ -1237,11 +1287,11 @@
 
     /* ================= LAMP WIPE (case opening) ================= */
     function openCaseWithLight(i, x, y){
-      if(fxReduced()){ resetCase(i); renderCase(); return; }
+      if(fxReduced()){ resetCase(i); renderCase(); roundStart(); return; }
       var w=document.getElementById("wipe");
       w.style.setProperty("--wx", x+"px"); w.style.setProperty("--wy", y+"px");
       w.className="dim";
-      setTimeout(function(){ resetCase(i); renderCase(); w.className="lit"; setTimeout(function(){ w.className=""; }, 560); }, 360);
+      setTimeout(function(){ resetCase(i); renderCase(); roundStart(); w.className="lit"; setTimeout(function(){ w.className=""; }, 560); }, 360);
     }
 
     /* ================= DRAMA (accusation theatre) ================= */
@@ -1276,13 +1326,16 @@
         S.asked=saveClone(savedP.asked);
         S.examined=saveClone(savedP.examined);
         S.pins=saveClone(savedP.pins);
+        S.accused=savedP.accused||0;
       } else {
-        S.collected={}; S.asked={}; S.examined={}; S.pins={};
+        S.collected={}; S.asked={}; S.examined={}; S.pins={}; S.accused=0;
       }
+      S.fresh={};
       S.pickClue=null; S.accuseWho=null; S.accuseClue=null; S.result=null; S.ceremonyDone=false; clearCeremony();
       if(fresh) saveGame();
     }
-    function giveClue(id){ if(S.collected[id]) return false; S.collected[id]=true; sndClue(); impact(u("clueImpact"), true); saveGame(); return true; }
+    /* GAME FOCUS LOCK: a found clue sounds and lights the clue pill in place — no full-screen word, no flying chip, no particles over the board mid-round */
+    function giveClue(id){ if(S.collected[id]) return false; S.collected[id]=true; S.fresh.clue=id; sndClue(); saveGame(); return true; }
 
     document.addEventListener("click", function(e){
       if(S.screen==="verdict" && !S.ceremonyDone && e.target.closest && e.target.closest(".verdictbox")){ finishCeremony(); return; }
@@ -1292,47 +1345,46 @@
       if(act==="unpin"){ delete S.pins[t.getAttribute("data-id")]; sndTap(); saveGame(); renderCase(); return; }
       switch(act){
         case "open": { sndTap(); var oi=parseInt(t.getAttribute("data-i"),10); var orc=t.getBoundingClientRect(); openCaseWithLight(oi, orc.left+orc.width/2, orc.top+orc.height/2); break; }
-        case "home": sndTap(); renderHome(); break;
+        case "home": sndTap(); roundEnd(); renderHome(); break;
+        case "diff": {
+          var dk=t.getAttribute("data-diff"); if(!DIFFS[dk]) break;
+          S.diff=dk; try{ localStorage.setItem(DIFF_KEY, dk); }catch(err){}
+          sndTap(); renderHome(); break;
+        }
         case "tab": sndTap(); S.tab=t.getAttribute("data-t"); S.pickClue=null; renderCase(); break;
         case "focus": sndTap(); S.focus=t.getAttribute("data-id"); renderCase(); break;
         case "boardsel": {
           var target=t.getAttribute("data-id");
-          if(S.pickClue){ S.pins[S.pickClue]=target; S.lastPin=S.pickClue; S.pickClue=null; S.boardSel=target; sndPin(); impact("ピッ", true); saveGame(); }
+          if(S.pickClue){ S.pins[S.pickClue]=target; S.lastPin=S.pickClue; S.pickClue=null; S.boardSel=target; sndPin(); saveGame(); }
           else { S.boardSel=target; sndTap(); }
           renderCase(); break;
         }
         case "ask": {
           var sid=t.getAttribute("data-id"), qi=parseInt(t.getAttribute("data-q"),10);
           var key=S.caseIdx+":"+sid+":"+qi, q=cur().interviews[sid][qi];
-          var rect=t.getBoundingClientRect();
-          var newClue=null;
-          if(!S.asked[key]){ S.asked[key]=true; if(q.clue && giveClue(q.clue)) newClue=q.clue; }
+          if(!S.asked[key]){ S.asked[key]=true; if(q.clue) giveClue(q.clue); }
           else sndTap();
-          S.speech={ who:sid, text:L(q.a), tense:!!q.tense };
+          S.speech={ who:sid, text:L(q.a), tense:!!q.tense }; S.fresh.speech=true;
           saveGame();
           renderCase();
-          if(newClue){ flyClue(rect, L(cur().clues[newClue].title)); setTimeout(function(){ clueBurst(newClue); }, 60); }
           break;
         }
         case "examine": {
           var spid=t.getAttribute("data-id");
-          var rect2=t.getBoundingClientRect();
           S.examined[S.caseIdx+":"+spid]=true;
           var sp=cur().scenes.filter(function(x){return x.id===spid;})[0];
-          var nc=null;
-          if(sp && giveClue(sp.clue)) nc=sp.clue;
+          if(sp) giveClue(sp.clue);
           saveGame();
           renderCase();
-          if(nc){ flyClue(rect2, L(cur().clues[nc].title)); setTimeout(function(){ clueBurst(nc); }, 60); }
           break;
         }
         case "pickclue": S.pickClue=(S.pickClue===t.getAttribute("data-id")?null:t.getAttribute("data-id")); if(S.pickClue) sndPin(); renderCase(); break;
         case "accusewho": sndTap(); S.accuseWho=t.getAttribute("data-id"); renderCase(); break;
         case "accuseclue": sndTap(); S.accuseClue=t.getAttribute("data-id"); renderCase(); break;
         case "accuse": runDrama(function(){ judge(); renderVerdict(); }); break;
-        case "continue": sndTap(); S.tab="board"; renderCase(); break;
-        case "retry": sndTap(); resetCase(S.caseIdx, true); renderCase(); break;
-        case "next": sndTap(); resetCase(S.caseIdx+1); renderCase(); break;
+        case "continue": sndTap(); S.tab="board"; renderCase(); roundStart(); break;
+        case "retry": sndTap(); resetCase(S.caseIdx, true); renderCase(); roundStart(); break;
+        case "next": sndTap(); resetCase(S.caseIdx+1); renderCase(); roundStart(); break;
       }
     });
 
@@ -1363,7 +1415,7 @@
       S.lang=b.getAttribute("data-lang");
       try{ localStorage.setItem("yean-lang", S.lang); }catch(err){}
       document.getElementById("langrow").classList.remove("open");
-      applyLangChrome(); rerender(); sndTap();
+      applyLangChrome(); rerender(); if(FL) FL.relabel(); sndTap();
     });
     var soundBtn=document.getElementById("soundbtn");
     soundBtn.addEventListener("click", function(){
@@ -1374,6 +1426,7 @@
     });
 
     applyLangChrome();
+    lockMount();
     renderHome();
 
     /* ================= NIGHTFALL INTRO ================= */

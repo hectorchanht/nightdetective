@@ -10,3 +10,5 @@ Live site files for https://nightdetective.dawnstudio.app/ — this repo is the 
 
 Do NOT direct-upload this project (pages-deploy-dir.py is rejected on git-connected projects).
 Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
+
+**Pins (GAME FOCUS LOCK + difficulty doctrine, 2026-12-07):** `cd tests && npm ci && node focus-lock.mjs` (local build) or `node focus-lock.mjs --url https://nightdetective.dawnstudio.app/` (live). Fails if the shared lock toggle goes missing / stops swapping its icon, if anything moves or flashes over the board mid-round, if a round start stops locking, or if 地獄夜 stops changing its numbers (`DIFFS` in index.html is the one table).

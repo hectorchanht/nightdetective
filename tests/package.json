@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node focus-lock.mjs",
     "test:screen-first": "node screen-first.mjs"
   },
   "devDependencies": {

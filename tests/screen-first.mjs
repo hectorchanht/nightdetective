@@ -38,7 +38,10 @@ const gearCover = () => {
   }
   return out;
 };
-const GAME = {"langKey":"yean-lang","langSel":"#langrow","soundSel":"#soundbtn","maxControls":4};
+// maxControls 4 → 7 (2026-12-07): the GAME FOCUS LOCK toggle and the difficulty picker (3 tiers, doctrine:
+// "player-chosen difficulty on the title/start screen") are play controls, not chrome — language / sound / redeem
+// stay behind the ⚙ and checks (a) still pin that. 7 = lock + 3 tiers + 2 case "開查" + ⚙.
+const GAME = {"langKey":"yean-lang","langSel":"#langrow","soundSel":"#soundbtn","maxControls":7};
 const LIB_URL = "https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js";
 const LIB_MD5 = "9fb2de3978da844b36e9a36433ef20d9";
 
