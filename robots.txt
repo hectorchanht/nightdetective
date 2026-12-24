@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nightdetective.dawnstudio.app/sitemap.xml
