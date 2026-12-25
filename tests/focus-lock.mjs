@@ -57,6 +57,9 @@ const openCase = async (i) => {
   await page.waitForFunction(() => S.screen === "case" && document.getElementById("wipe").className === "");
   await page.waitForTimeout(350);
 };
+// the words live in a sheet the player opens: read the question, ask it, close the sheet
+const askQ = async (qi) => { await page.click(`.qbtn[data-act="readq"][data-q="${qi}"]`); await page.click('#sheet [data-act="ask"]'); await page.click("#sheetclose"); };
+const examine = async () => { await page.click('[data-act="examine"]'); await page.click("#sheetclose"); };
 const goHome = async () => { await page.evaluate(() => { roundEnd(); renderHome(); }); };
 const accuseAndWait = async () => {
   await page.click('[data-act="accuse"]');
@@ -105,7 +108,7 @@ try {
   check("(i) another tap → unlocked, icon swaps back", (await lockState()) === "unlocked" && (await iconState()) === "unlocked");
 
   // ---------- (iv) difficulty picker on the start screen
-  const picker = await page.$$eval(".diffbtn", (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { d: b.dataset.diff, on: b.getAttribute("aria-checked"), h: r.height, bottom: r.bottom, txt: b.textContent, hit: !!hit && b.contains(hit) }; }));
+  const picker = await page.$$eval(".diffbtn", (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { d: b.dataset.diff, on: b.getAttribute("aria-checked"), h: r.height, bottom: r.bottom, txt: b.getAttribute("aria-label") || "", hit: !!hit && b.contains(hit) }; }));
   check("(iv) difficulty picker has 3 tiers incl. hell, 捕快 (normal) preselected", picker.length === 3 && picker.some((p) => p.d === "hell") && picker.find((p) => p.d === "normal")?.on === "true", JSON.stringify(picker.map((p) => p.d + ":" + p.on)));
   check("(iv) difficulty buttons >= 44px, visible and tappable at 390x844", picker.length === 3 && picker.every((p) => p.h >= 44 && p.bottom <= 844 && p.hit), picker.map((p) => p.h + "@" + Math.round(p.bottom)).join(","));
   check("(iv) top tier named in the game's voice (地獄)", picker.some((p) => p.d === "hell" && /地獄/.test(p.txt)));
@@ -128,9 +131,9 @@ try {
   for (const sid of sus) {
     await page.click(`.strip [data-act="focus"][data-id="${sid}"]`);
     await page.waitForTimeout(40);
-    const n = await page.$$eval('.qbtn[data-act="ask"]', (bs) => bs.length);
+    const n = await page.$$eval('.qbtn[data-act="readq"]', (bs) => bs.length);
     for (let qi = 0; qi < n; qi++) {
-      await page.click(`.qbtn[data-act="ask"][data-q="${qi}"]`);
+      await askQ(qi);
       await page.waitForTimeout(30);
       const l = await layout(); fxSeen = Math.max(fxSeen, await fxCount());
       if (!same(base, l)) moved.push(`${sid}#${qi} ${JSON.stringify([l.head, l.strip, l.stage, l.tabbar])}`);
@@ -146,7 +149,7 @@ try {
   // scene: examining a spot gives a clue without anything flying over the surface
   await page.click('.tabbar [data-t="scene"]');
   await page.waitForTimeout(60);
-  await page.click('[data-act="examine"]');
+  await examine();
   await page.waitForTimeout(60);
   const sc = await layout(); fxSeen = await fxCount();
   check("(ii) examining a scene spot: no impact word / chip / particles / re-slide", stillOk(sc) && fxSeen === 0, JSON.stringify({ o: sc.overlays, a: sc.screenAnims, fx: fxSeen }));
@@ -210,11 +213,12 @@ try {
   await page.evaluate(() => { S.progress = {}; });
   await openCase(0);
   await page.evaluate(() => resetCase(S.caseIdx, true)); await page.evaluate(() => renderCase());
-  const hints = await page.$$eval(".qbtn small", (s) => s.length);
-  check("(iv) 地獄夜 hides the 'may yield a clue' hints", hints === 0, `hints ${hints}`);
+  // count over all suspects, on both tiers: the hint badge must exist on 捕快 for its absence here to mean anything
+  const hints = await page.evaluate(() => { const n = {}; for (const d of ["normal", "hell"]) { S.diff = d; n[d] = 0; for (const id of cur().suspects) { S.focus = id; renderCase(); n[d] += document.querySelectorAll(".qbtn .hint").length; } } S.focus = cur().suspects[0]; renderCase(); return n; });
+  check("(iv) 地獄夜 hides the 'may yield a clue' hints", hints.hell === 0 && hints.normal === 5, JSON.stringify(hints));
   // collect one clue, then accuse the wrong spirit
-  await page.click('.qbtn[data-act="ask"][data-q="0"]');
-  await page.click('.tabbar [data-t="scene"]'); await page.click('[data-act="examine"]');
+  await askQ(0);
+  await page.click('.tabbar [data-t="scene"]'); await examine();
   await page.click('.tabbar [data-t="accuse"]');
   check("(iv) 地獄夜 shows 'accusations left 1'", /1/.test((await page.$eval("#accleft", (e) => e.textContent).catch(() => "")) || ""));
   const wrong = await page.evaluate(() => cur().suspects.find((s) => s !== cur().culprit));
@@ -233,8 +237,8 @@ try {
   await page.click('.diffbtn[data-diff="normal"]');
   await openCase(0);
   await page.evaluate(() => { resetCase(S.caseIdx, true); renderCase(); });
-  await page.click('.qbtn[data-act="ask"][data-q="0"]');
-  await page.click('.tabbar [data-t="scene"]'); await page.click('[data-act="examine"]');
+  await askQ(0);
+  await page.click('.tabbar [data-t="scene"]'); await examine();
   await page.click('.tabbar [data-t="accuse"]');
   check("(iv) 捕快 shows no accusation limit", !(await page.$("#accleft")));
   await page.click(`.strip [data-act="accusewho"][data-id="${wrong}"]`);
