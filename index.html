@@ -52,8 +52,6 @@
       .seal{width:36px;height:36px;flex:0 0 36px;display:block;border-radius:50%;}
       .topstrip h1{font-size:18px;margin:0;letter-spacing:.1em;font-weight:900;line-height:1.15;}
       .topstrip .spacer{flex:1;}
-      .iconbtn{min-width:44px;padding:5px 9px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-weight:700;font-size:12.5px;}
-      .iconbtn[aria-pressed="true"]{border-color:var(--jade);color:var(--jade-deep);background:var(--jade-soft);}
       .langrow{display:none; gap:6px; padding:0 12px 8px; max-width:620px; margin:0 auto; flex-wrap:wrap;}
       .langrow.open{display:flex;}
       .langrow button{flex:1; min-height:44px; border:2px solid var(--line); background:var(--panel); color:var(--ink); border-radius:8px; font-weight:700; font-size:14px;}
@@ -63,11 +61,26 @@
       main{flex:1 1 auto; min-height:0; display:flex; width:100%;}
       .screen{width:100%; max-width:620px; margin:0 auto; padding:10px 12px calc(8px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; min-height:0; overflow:hidden auto; overscroll-behavior:contain;}
       .card{background:var(--panel);border:2px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;}
-      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px solid var(--jade-deep);background:var(--jade);--sink:var(--jade);color:var(--on-jade);font-weight:900;font-size:15px;letter-spacing:.05em;padding:8px 14px;border-radius:10px;box-shadow:0 3px 0 var(--jade-deep);width:100%;}
-      .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--jade-deep);}
-      .btn.ghost{--sink:var(--panel);background:var(--panel);color:var(--ink);border-color:var(--line);box-shadow:0 3px 0 var(--line);}
-      .btn.red{background:var(--red);--sink:var(--red);color:#fff;border-color:#7e271e;box-shadow:0 3px 0 #7e271e;}
-      .btn:disabled{opacity:.45;cursor:not-allowed;}
+      /* ---------- buttons: the ONE source of a button's look (conv-676). A button wears .btn + a look; its own class only sizes and places it. ---------- */
+      .btn{--edge:var(--jade-deep);--sink:var(--jade);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px solid var(--edge);background:var(--sink);color:var(--on-jade);font-weight:900;font-size:15px;letter-spacing:.05em;padding:8px 14px;border-radius:10px;box-shadow:0 3px 0 var(--edge);width:100%;}
+      .btn:not(.flat):active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge);}
+      .btn.ghost{--edge:var(--line);--sink:var(--panel);color:var(--ink);}
+      .btn.red{--edge:#7e271e;--sink:var(--red);color:#fff;}
+      .btn.line{--edge:var(--jade);--sink:var(--panel);color:var(--jade-deep);}
+      .btn.spent{--edge:var(--line);--sink:var(--panel2);color:var(--ink2);}
+      .btn.night{--sink:#1c1e17;border:0;color:#e9b949;}
+      .btn.lamp{--edge:var(--line);--sink:var(--panel);background-image:radial-gradient(circle at 50% 46%,rgba(233,185,73,.34),transparent 62%);color:var(--ink2);}
+      .btn.empty,.holder{border:2px dashed var(--line);background:none;color:var(--ink2);}   /* .holder: the same empty place when it is not a button */
+      .btn.empty.on,.holder.on{--sink:var(--red-soft);border:2px solid var(--red);background:var(--sink);color:var(--ink);}
+      .btn.flat{box-shadow:none;}   /* no drop edge: no press travel, not dimmed when disabled */
+      .btn.ghost[aria-pressed="true"]{--edge:var(--jade);--sink:var(--jade-soft);color:var(--jade-deep);}
+      .btn.ghost[aria-checked="true"]{--edge:var(--jade);--sink:var(--jade-soft);box-shadow:0 3px 0 var(--edge);}
+      .btn.ghost.hell{border-style:dashed;}
+      .btn.ghost.hell[aria-checked="true"]{--edge:var(--red);--sink:var(--red-soft);border-style:solid;}
+      .sign{display:grid;place-items:center;gap:0;width:auto;min-height:44px;padding:0;font-size:13.333px;font-weight:400;letter-spacing:normal;}   /* a sign, not a label */
+      .iconbtn{display:inline-block;width:auto;min-width:44px;min-height:44px;padding:5px 9px;border-radius:8px;font-weight:700;font-size:12.5px;letter-spacing:normal;}   /* the two labelled header buttons */
+      .btn:disabled{cursor:not-allowed;}
+      .btn:not(.flat):disabled{opacity:.45;}
 
       /* ---------- ICON LAW (Hector 2026-12-24, conv-1771): signs + numbers on every surface, words in the sheet ---------- */
       body{--sink:var(--panel);}
@@ -100,12 +113,11 @@
       .caseart .facts{display:grid;gap:2px;}
       .caseart .facts .stat{min-height:22px;}
       .caseart .facts .pair{display:flex;gap:12px;}
-      .playbtn{align-self:center;flex:none;display:grid;place-items:center;width:64px;height:64px;padding:0;border:2px solid var(--jade-deep);border-radius:12px;background:var(--jade);color:var(--on-jade);--sink:var(--jade);box-shadow:0 3px 0 var(--jade-deep);}
-      .playbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--jade-deep);}
+      .playbtn{align-self:center;flex:none;width:64px;height:64px;border-radius:12px;}
 
       /* ---------- case head ---------- */
       .casehead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;}
-      .casebtn{position:relative;display:grid;place-items:center;width:48px;height:44px;padding:0;border:0;border-radius:8px;background:#1c1e17;color:#e9b949;--sink:#1c1e17;}
+      .casebtn{position:relative;width:48px;height:44px;border-radius:8px;}
       .casebtn .corner{color:var(--ink2);}
 
       /* ---------- suspect strip + stage ---------- */
@@ -113,12 +125,11 @@
       .strip button{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:3px 0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--ink);}
       .strip button[aria-pressed="true"]{border-color:var(--bronze);background:var(--bronze-soft);box-shadow:0 3px 0 var(--bronze);}
       .strip .stat{min-height:18px;font-size:12px;}
-      .stage{flex:1 1 120px;min-height:96px;width:100%;display:grid;place-items:center;padding:6px;position:relative;overflow:hidden;background:var(--panel);background-image:radial-gradient(circle at 50% 46%,rgba(233,185,73,.34),transparent 62%);border:2px solid var(--line);border-radius:12px;color:var(--ink2);}
+      .stage{flex:1 1 120px;min-height:96px;width:100%;padding:6px;position:relative;overflow:hidden;border-radius:12px;}
       .stage .facebox{height:100%;width:auto;aspect-ratio:1;max-height:230px;max-width:100%;min-height:0;}
       .stage .more{position:absolute;right:8px;top:8px;}
       .qlist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:none;}
-      .qbtn{position:relative;display:grid;place-items:center;min-height:68px;padding:4px;background:var(--panel);border:2px solid var(--jade);border-radius:12px;color:var(--jade-deep);box-shadow:0 3px 0 var(--jade);}
-      .qbtn.asked{background:var(--panel2);--sink:var(--panel2);border-color:var(--line);color:var(--ink2);box-shadow:none;}
+      .qbtn{position:relative;min-height:68px;padding:4px;border-radius:12px;}
 
       /* chibi faces */
       .facebox{width:104px;height:104px;position:relative;}
@@ -136,7 +147,7 @@
 
       /* ---------- scene ---------- */
       .spots{display:grid;grid-auto-rows:1fr;gap:10px;flex:1 1 auto;min-height:0;}
-      .spot{position:relative;display:flex;align-items:center;justify-content:center;gap:28px;min-height:84px;padding:8px 14px;border:0;border-radius:12px;background:#1c1e17;color:#e9b949;--sink:#1c1e17;}
+      .spot{position:relative;display:flex;gap:28px;min-height:84px;padding:8px 14px;border-radius:12px;}
       .spot .corner{top:8px;right:8px;}
       .spot .found{display:grid;place-items:center;width:58px;height:58px;border-radius:10px;border:2px solid var(--bronze);background:var(--panel);color:var(--ink);--sink:var(--panel);}
 
@@ -158,9 +169,8 @@
       .pinned{flex:1;display:flex;flex-wrap:wrap;gap:10px;min-height:44px;align-items:center;}
       .pinchip{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid var(--bronze);background:var(--bronze-soft);--sink:var(--bronze-soft);color:var(--ink);border-radius:10px;}
       .handrow{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--ink2);}
-      .slot{position:relative;display:grid;place-items:center;width:52px;height:52px;flex:none;border:2px dashed var(--line);border-radius:10px;color:var(--ink2);background:none;padding:0;}
-      .slot.on{border:2px solid var(--red);background:var(--red-soft);--sink:var(--red-soft);color:var(--ink);}
-      .sqbtn{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);}
+      .slot{position:relative;display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:10px;padding:0;}
+      .sqbtn{width:44px;height:44px;flex:none;}
 
       /* ---------- accuse ---------- */
       .charge{flex:1 1 auto;min-height:88px;display:flex;align-items:center;justify-content:center;gap:16px;color:var(--red);}
@@ -227,11 +237,8 @@
 
       /* ---------- difficulty (home) ---------- */
       .diffrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none;}
-      .diffbtn{min-height:76px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;}
+      .diffbtn{min-height:76px;padding:6px 2px;display:flex;flex-direction:column;gap:3px;}
       .diffbtn .stat{min-height:18px;font-size:13px;}
-      .diffbtn[aria-checked="true"]{border-color:var(--jade);background:var(--jade-soft);--sink:var(--jade-soft);box-shadow:0 3px 0 var(--jade);}
-      .diffbtn[data-diff="hell"]{border-style:dashed;}
-      .diffbtn[data-diff="hell"][aria-checked="true"]{border-style:solid;border-color:var(--red);background:var(--red-soft);--sink:var(--red-soft);box-shadow:0 3px 0 var(--red);}
       /* shared lock toggle, themed to the case-file palette (component stays the shared one) */
       .topstrip .dawn-lock-toggle{--dfl-on:var(--jade);--dfl-on-ink:#fff;background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:10px;}
       @keyframes screenin{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:none;}}
@@ -321,8 +328,8 @@
         <img class="seal" src="/favicon-48.png" width="36" height="36" alt="">
         <h1 id="apptitle">玉降夜案</h1>
         <div class="spacer"></div>
-        <button class="iconbtn" id="langbtn" type="button" aria-expanded="false">🌐 <span id="langcur">繁中</span></button>
-        <button class="iconbtn" id="soundbtn" type="button" aria-pressed="true">音 ON</button>
+        <button class="btn ghost flat iconbtn" id="langbtn" type="button" aria-expanded="false">🌐 <span id="langcur">繁中</span></button>
+        <button class="btn ghost flat iconbtn" id="soundbtn" type="button" aria-pressed="true">音 ON</button>
       </div>
       <div class="langrow" id="langrow" role="group" aria-label="Language">
         <button type="button" data-lang="zh">繁體中文</button>
@@ -336,7 +343,7 @@
     <div id="drama" aria-hidden="true"></div>
     <canvas id="fx" aria-hidden="true"></canvas>
     <div id="wipe" aria-hidden="true"></div>
-    <div id="sheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle"><div class="sheethead"><h2 id="sheettitle"></h2><button type="button" class="sqbtn" id="sheetclose" data-act="close"></button></div><div class="sheetbody" id="sheetbody"></div></div></div>
+    <div id="sheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle"><div class="sheethead"><h2 id="sheettitle"></h2><button type="button" class="btn ghost flat sign sqbtn" id="sheetclose" data-act="close"></button></div><div class="sheetbody" id="sheetbody"></div></div></div>
     <div id="intro" aria-hidden="true"><div class="moon"></div><div class="lampglow"></div><div class="intitle dot" id="introtitle">玉降夜案</div><div class="inhint" id="introhint"></div></div>
 
     <script>
@@ -1078,7 +1085,7 @@
       var c=cur(), d=D(), asked=countAsked();
       var words=L(c.no)+" "+L(c.title)+" · "+u("infoT");
       return '<div class="casehead">'
-        + '<button type="button" class="casebtn" data-act="caseinfo" data-i="'+S.caseIdx+'"'+say(words)+'>'+sg(c.g,30,L(c.title))+corner("info","","br")+'</button>'
+        + '<button type="button" class="btn night flat sign casebtn" data-act="caseinfo" data-i="'+S.caseIdx+'"'+say(words)+'>'+sg(c.g,30,L(c.title))+corner("info","","br")+'</button>'
         + '<span id="tierpill">'+stars(d.level, L(d.name), S.diff==="hell")+'</span>'
         + stat("clue", collectedList(c).length+'/'+clueCount(c), u("progress"), {id:"cluepill", cls:S.fresh.clue?"got":""})
         + stat("ask", asked+'/'+d.freeAsks, u("askedPill"), {cls:asked>d.freeAsks?"over":""})
@@ -1139,7 +1146,7 @@
         + '<div class="diffrow" role="radiogroup" aria-label="'+attr(u("diffT"))+'">'
         + DIFF_ORDER.map(function(k){
             var d=DIFFS[k];
-            return '<button type="button" class="diffbtn" role="radio" data-act="diff" data-diff="'+k+'" aria-checked="'+(S.diff===k)+'"'+say(diffWords(k))+'>'
+            return '<button type="button" class="btn ghost flat sign diffbtn'+(k==="hell"?" hell":"")+'" role="radio" data-act="diff" data-diff="'+k+'" aria-checked="'+(S.diff===k)+'"'+say(diffWords(k))+'>'
               + stars(d.level, L(d.name), k==="hell") + stat("ask", d.freeAsks+' −'+d.askCost, u("diffFree"), {size:15}) + stat("accuse", d.accusations||"∞", u("diffAcc"), {size:15}) + '</button>';
           }).join("")
         + '</div><div class="cases" role="group" aria-label="'+attr(u("caseFiles"))+'">';
@@ -1153,7 +1160,7 @@
           + '<span class="facts">'+stars(c.level, L(c.difficulty))
           + '<span class="pair">'+stat("person", c.suspects.length, u("suspectsN"))+stat("clue", clueCount(c), u("cluesN"))+'</span>'
           + (solved && cres ? stat("trophy", cres.total, u("gradeName")+" "+cres.grade) : '')+'</span></button>'
-          + '<button type="button" class="iconbtn playbtn" data-act="open" data-i="'+i+'"'+say(u("startCase")+" · "+name)+'>'+sg("play",30,u("startCase"))+'</button>'
+          + '<button type="button" class="btn sign playbtn" data-act="open" data-i="'+i+'"'+say(u("startCase")+" · "+name)+'>'+sg("play",30,u("startCase"))+'</button>'
           + '</div>';
       });
       app.innerHTML = h+'</div></div>';
@@ -1176,12 +1183,12 @@
     function tabAskHTML(){
       var c=cur(), id=S.focus || c.suspects[0]; S.focus=id;
       var h = stripHTML("ask")
-        + '<button type="button" class="stage" data-act="who" data-id="'+id+'"'+say(L(ROSTER[id].name)+" · "+u("infoT"))+'>'
+        + '<button type="button" class="btn lamp flat sign stage" data-act="who" data-id="'+id+'"'+say(L(ROSTER[id].name)+" · "+u("infoT"))+'>'
         + faceSVG(id, currentExpr(id), "") + '<span class="more">'+sg("info",20,"")+'</span></button>'
         + '<div class="qlist">';
       (c.interviews[id]||[]).forEach(function(q, qi){
         var asked=!!S.asked[S.caseIdx+":"+id+":"+qi], hint=q.clue && !asked && D().hints;
-        h += '<button type="button" class="qbtn'+(asked?" asked":"")+'" data-act="readq" data-id="'+id+'" data-q="'+qi+'"'+say(L(q.q)+(hint?" · "+u("mayClue"):""))+'>'
+        h += '<button type="button" class="btn sign qbtn'+(asked?" spent flat asked":" line")+'" data-act="readq" data-id="'+id+'" data-q="'+qi+'"'+say(L(q.q)+(hint?" · "+u("mayClue"):""))+'>'
           + sg(q.g,36,L(q.q)) + (asked ? corner("check","","tr jade") : hint ? corner("clue","","tr bronze hint") : '') + '</button>';
       });
       return h + '</div>';
@@ -1191,7 +1198,7 @@
       var c=cur(), h='<div class="spots">';
       c.scenes.forEach(function(sp){
         var done=!!S.examined[S.caseIdx+":"+sp.id];
-        h += '<button type="button" class="spot" data-act="examine" data-id="'+sp.id+'"'+say(L(sp.name)+" · "+u(done?"examined":"examine"))+'>'
+        h += '<button type="button" class="btn night flat sign spot" data-act="examine" data-id="'+sp.id+'"'+say(L(sp.name)+" · "+u(done?"examined":"examine"))+'>'
           + sg(sp.g,64,L(sp.name))
           + (done ? '<span class="found'+(S.fresh.clue===sp.clue?" cluepop":"")+'">'+sg(c.clues[sp.clue].g,34,L(c.clues[sp.clue].title))+'</span>'+corner("check","","jade") : corner("seek","","bronze"))
           + '</button>';
@@ -1216,8 +1223,8 @@
             return '<button type="button" class="pinchip'+(S.lastPin===cid?" pinpop":"")+'" data-act="unpin" data-id="'+cid+'" data-hold="'+cid+'"'+say(clueWords(cid)+" ✕")+'>'+sg(c.clues[cid].g,24,L(c.clues[cid].title))+corner("close","","tr red")+'</button>';
           }).join("")
         + '</div></div><div class="handrow">'
-        + '<span class="slot'+(pick?" on":"")+'" id="pickslot" role="img"'+say(u("pinningNow")+" "+(pick?L(c.clues[pick].title):u("emptyT")))+'>'+(pick ? sg(c.clues[pick].g,30,L(c.clues[pick].title)) : sg("pin",24,""))+'</span>'
-        + '<button type="button" class="sqbtn" data-act="clueinfo" data-id="'+(pick||"")+'"'+(pick?'':' disabled')+say(u("infoT"))+'>'+sg("info",24,u("infoT"))+'</button></div></div>'
+        + '<span class="holder slot'+(pick?" on":"")+'" id="pickslot" role="img"'+say(u("pinningNow")+" "+(pick?L(c.clues[pick].title):u("emptyT")))+'>'+(pick ? sg(c.clues[pick].g,30,L(c.clues[pick].title)) : sg("pin",24,""))+'</span>'
+        + '<button type="button" class="btn ghost flat sign sqbtn" data-act="clueinfo" data-id="'+(pick||"")+'"'+(pick?'':' disabled')+say(u("infoT"))+'>'+sg("info",24,u("infoT"))+'</button></div></div>'
         + clueGridHTML("board");
     }
 
@@ -1225,9 +1232,9 @@
       var c=cur(), who=S.accuseWho, ev=S.accuseClue, left=accusationsLeft();
       var h = stripHTML("accuse")
         + '<div class="charge" role="group" aria-label="'+attr(u("accuseT"))+'">'
-        + '<span class="slot'+(who?" on":"")+'" role="img"'+say(u("accuseWho")+" "+(who?L(ROSTER[who].name):u("emptyT")))+'>'+(who ? faceSVG(who,"calm","mid") : sg("person",38,""))+'</span>'
+        + '<span class="holder slot'+(who?" on":"")+'" role="img"'+say(u("accuseWho")+" "+(who?L(ROSTER[who].name):u("emptyT")))+'>'+(who ? faceSVG(who,"calm","mid") : sg("person",38,""))+'</span>'
         + sg("accuse",34,"")
-        + '<button type="button" class="slot'+(ev?" on":"")+'" data-act="clueinfo" data-id="'+(ev||"")+'"'+(ev?'':' disabled')+say(u("accuseEv")+" "+(ev?L(c.clues[ev].title):u("emptyT")))+'>'+(ev ? sg(c.clues[ev].g,42,L(c.clues[ev].title))+corner("info","","tr") : sg("clue",38,""))+'</button></div>'
+        + '<button type="button" class="btn empty flat sign slot'+(ev?" on":"")+'" data-act="clueinfo" data-id="'+(ev||"")+'"'+(ev?'':' disabled')+say(u("accuseEv")+" "+(ev?L(c.clues[ev].title):u("emptyT")))+'>'+(ev ? sg(c.clues[ev].g,42,L(c.clues[ev].title))+corner("info","","tr") : sg("clue",38,""))+'</button></div>'
         + clueGridHTML("accuse");
       if(left===0){
         return h + '<div class="action"><span class="stat over" id="accspent" role="img"'+say(u("accSpent"))+'>'+sg("hp-ko",26,u("accSpent"))+'</span>'
@@ -1297,7 +1304,7 @@
         + vrow("pin", u("scoreBoard")+" "+r.correctPins+"/"+r.pins+" "+u("correctW"), r.boardScore, 25, 1)
         + vrow("ask", u("scoreEff")+" · "+u("askedPill")+" "+r.asked, r.effScore, 15, 2)
         + '</div>'
-        + (done ? '' : '<button type="button" class="sqbtn skipbtn" data-act="skipcer"'+say(u("skipAnim"))+'>'+sg("skip",22,u("skipAnim"))+'</button>')
+        + (done ? '' : '<button type="button" class="btn ghost flat sign sqbtn skipbtn" data-act="skipcer"'+say(u("skipAnim"))+'>'+sg("skip",22,u("skipAnim"))+'</button>')
         + '</div><div class="vacts">'
         + act("verdictinfo","info",u("infoT")," ghost") + act("home","home",u("back")," ghost") + act("retry","retry",u("retry")," ghost")
         + (r.solved ? (S.caseIdx+1 < CASES.length ? act("next","play",u("nextCase")) : '') : (r.lost ? '' : act("continue","seek",u("continueCase"))))

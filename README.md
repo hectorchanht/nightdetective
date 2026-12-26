@@ -21,3 +21,5 @@ Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
 - The one text kept on a surface besides the title is the rank letter S–D (`#gradeseal`, `data-design-lint="skip"`): it is a mark, not a word.
 
 Pins: `cd tests && npm test` (`icon-law.mjs`: every surface, four languages, three phone sizes; add `--url https://nightdetective.dawnstudio.app/` for the live site).
+
+**One button source (conv-676):** a button's look (fill, border, shadow, pressed / checked state) lives only in the `.btn` block of `index.html`: `.btn` + a look (`ghost`, `red`, `line`, `spent`, `night`, `lamp`, `empty`; `flat` = no drop edge; `sign` = icon only). The button's own class (`.qbtn`, `.spot`, `.stage` …) only sizes and places it. An empty place that is not a button wears `.holder`. Pin: `cd tests && npm run test:one-button`; the fleet lint (T36) judges the same.
