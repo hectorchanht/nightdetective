@@ -36,8 +36,8 @@ const SURFACES = {
   sheet: () => { resetCase(0, true); S.tab = "ask"; renderCase(); document.querySelector('[data-act="readq"]').click(); },
 };
 const judgeButtons = () => {
-  // not plain buttons: tabs, suspect and language pickers, clue chips, the guide banner, a case's art, the shared libs' own controls
-  const PARTS = ".tabbar button,.strip button,.langrow button,.chipbtn,.pinchip,.guide,.caseart,.dawn-lock-toggle,[class*=dgs-],[class*=dawn-],[class*=dr-]";
+  // not plain buttons: tabs, suspect and language pickers, clue chips, the guide banner, a case's art, the shared libs' own controls (the redeem box shows when the settings lib did not load)
+  const PARTS = ".tabbar button,.strip button,.langrow button,.chipbtn,.pinchip,.guide,.caseart,.dawn-lock-toggle,[class*=dgs-],[class*=dawn-],[class*=dawn-] button";
   const c2 = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   const rgba = (c) => { c2.clearRect(0, 0, 1, 1); c2.fillStyle = c; c2.fillRect(0, 0, 1, 1); const d = c2.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
   const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3]));
@@ -71,6 +71,9 @@ try {
     await ctx.route(/cloudflareinsights|fonts\.(googleapis|gstatic)/, (r) => r.abort());
     const page = await ctx.newPage(); await page.goto(url, { waitUntil: "load" });
     await page.waitForFunction(() => !document.getElementById("intro"), null, { timeout: 8000 });
+    // without the sign lib the buttons carry words (icon-law (g) judges that): say so, do not report it as a weak button
+    const signs = await page.evaluate(() => !!window.DawnGlyph); check(`shared glyph lib loaded (${colorScheme})`, signs, "network: run again");
+    if (!signs) return;
     for (const [k, go] of Object.entries(SURFACES)) {
       await page.evaluate(go); await page.waitForTimeout(350);
       const r = await page.evaluate(judgeButtons), at = `${k} 320px ${colorScheme}`;
