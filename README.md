@@ -1,27 +1,29 @@
 # Night Detective
 
-**JadeFall series (玉降系列)** — Night Detective is one entry in the JadeFall series (series name first, game name after: `JadeFall 系列 — 夜案 Night Detective`). Shared canon, core monsters/elements, art bible and pixel-fx live at series level, not in this repo.
+**[繁體中文](README.md) | [English](README.en.md)**
 
-Live site files for https://nightdetective.dawnstudio.app/ — this repo is the deploy source.
+**JadeFall series（玉降系列）**：Night Detective 是 JadeFall 系列其中一作（系列名在前，遊戲名在後：`JadeFall 系列 — 夜案 Night Detective`）。共用的 canon、核心怪物／元素、美術聖經及 pixel-fx 均存於系列層級，不在本 repo。
 
-**Pipeline (since 2026-11-30, G1):** Cloudflare Pages is git-connected to this repo; every push to `main` auto-deploys. To ship a new build: export the artifact, write the files into the local dist mirror, then push with
+https://nightdetective.dawnstudio.app/ 的線上網站檔案；本 repo 是部署來源。
+
+**Pipeline（自 2026-11-30 起，G1）：** Cloudflare Pages 以 git 連接本 repo；每次 push 到 `main` 都會自動部署。要推出新 build：匯出 artifact，把檔案寫入本機 dist 鏡像，然後以此指令 push：
 
     ~/workspace/venvs/deploy/bin/python ~/workspace/game-sites/gh-push-dist.py nightdetective <dist-dir> "<message>"
 
-Do NOT direct-upload this project (pages-deploy-dir.py is rejected on git-connected projects).
-Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
+切勿直接上載此項目（以 git 連接的項目會拒絕 pages-deploy-dir.py）。
+基準 commit = 2026-11-30 線上網站逐 byte 相同的快照。
 
-**Pins (GAME FOCUS LOCK + difficulty doctrine, 2026-12-07):** `cd tests && npm ci && node focus-lock.mjs` (local build) or `node focus-lock.mjs --url https://nightdetective.dawnstudio.app/` (live). Fails if the shared lock toggle goes missing / stops swapping its icon, if anything moves or flashes over the board mid-round, if a round start stops locking, or if 地獄夜 stops changing its numbers (`DIFFS` in index.html is the one table).
+**固定測試（GAME FOCUS LOCK + 難度準則，2026-12-07）：** `cd tests && npm ci && node focus-lock.mjs`（本機 build）或 `node focus-lock.mjs --url https://nightdetective.dawnstudio.app/`（線上）。以下情況即告失敗：共用鎖定開關消失／不再切換圖示、回合中途有任何東西在棋盤上移動或閃現、回合開始時不再鎖定，或「地獄夜」不再改變其數值（index.html 內的 `DIFFS` 是唯一的數值表）。
 
-**Icon law (Hector 2026-12-24, conv-1771):** a surface shows signs and numbers only; the words of a sign are its `aria-label`, and the text of a case is printed only in the detail sheet (`openSheet`).
-- Signs come from the shared [Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js) through `sg(id, size, words)`; add a missing sign there first, then raise `?v=`. If the lib does not load, the words are shown instead.
-- A new case, scene, clue or question needs `g:"<glyph id>"` next to its text. The three questions of one suspect need three different signs.
-- A question is read first (`readq`, free); the button in its sheet asks it (`ask`, costs efficiency). Hold a clue to read it.
-- While a case is still open, a wrong verdict shows the accused, never the culprit.
-- The one text kept on a surface besides the title is the rank letter S–D (`#gradeseal`, `data-design-lint="skip"`): it is a mark, not a word.
+**圖示法則（Hector 2026-12-24，conv-1771）：** 畫面只顯示符號與數字；符號的文字是其 `aria-label`，案件文字只在詳情面板（`openSheet`）顯示。
+- 符號經 `sg(id, size, words)` 取自共用的 [Dawn Glyph Lib](https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js)；欠缺的符號先在該處加入，再調高 `?v=`。若 lib 未能載入，則改為顯示文字。
+- 新的案件、場景、線索或問題，須在其文字旁加上 `g:"<glyph id>"`。同一疑犯的三條問題須用三個不同符號。
+- 問題先閱讀（`readq`，免費）；其面板內的按鈕才是發問（`ask`，消耗效率）。按住線索即可閱讀。
+- 案件未結時，錯誤的判決只顯示被指控者，絕不顯示真兇。
+- 除標題外，畫面上唯一保留的文字是等級字母 S–D（`#gradeseal`，`data-design-lint="skip"`）：它是標記，不是文字。
 
-Pins: `cd tests && npm test` (`icon-law.mjs`: every surface, four languages, three phone sizes; add `--url https://nightdetective.dawnstudio.app/` for the live site).
+固定測試：`cd tests && npm test`（`icon-law.mjs`：每個畫面、四種語言、三種手機尺寸；加上 `--url https://nightdetective.dawnstudio.app/` 即測試線上網站）。
 
-**One button source (conv-676):** a button's look (fill, border, shadow, pressed / checked state) lives only in the `.btn` block of `index.html`: `.btn` + a look (`ghost`, `red`, `line`, `spent`, `night`, `lamp`, `empty`; `flat` = no drop edge; `sign` = icon only). The button's own class (`.qbtn`, `.spot`, `.stage` …) only sizes and places it. An empty place that is not a button wears `.holder`. Pin: `cd tests && npm run test:one-button`; the fleet lint (T36) judges the same.
+**按鈕單一來源（conv-676）：** 按鈕的外觀（填色、邊框、陰影、按下／選中狀態）只存在於 `index.html` 的 `.btn` 區塊：`.btn` + 一種外觀（`ghost`、`red`、`line`、`spent`、`night`、`lamp`、`empty`；`flat` = 沒有下緣厚邊；`sign` = 只有圖示）。按鈕自己的 class（`.qbtn`、`.spot`、`.stage`……）只負責尺寸與位置。不是按鈕的空位使用 `.holder`。固定測試：`cd tests && npm run test:one-button`；fleet lint（T36）以同一標準判定。
 
-**Full suite on a shared Mac or a stalling uplink:** `tests/suite-online.sh [log]` waits for the shared libs to answer, takes the host suite lock, runs `npm test`, and repeats a red run only if the network failed while it ran.
+**在共用 Mac 或上行網絡不穩時執行完整測試：** `tests/suite-online.sh [log]` 等待共用 lib 有回應，取得主機的 suite lock，執行 `npm test`；若測試失敗，只有在執行期間網絡曾中斷時才會重跑。
