@@ -1,6 +1,6 @@
 // Can game-core.mjs fail? Breaks one line of index.html at a time, in a temp copy, and runs game-core on it.
 // Red is good. Exit 1 when a break survives or its text is no longer in index.html (then update the list).
-// Not part of `npm test` (about 10 minutes). Usage: npm run break [-- <text>]   only the breaks whose text contains <text>
+// Not part of `npm test` (about 15 minutes). Usage: npm run break [-- <text>]   only the breaks whose text contains <text>
 // New check in game-core → add the line it guards here.
 import { execFile } from "node:child_process";
 import fs from "node:fs";
@@ -33,6 +33,16 @@ const BREAKS = [
   ['delete S.pins[t.getAttribute("data-id")]; sndTap(); saveGame();', 'delete S.pins[t.getAttribute("data-id")]; sndTap();'],
   ['(ready?"":" disabled")', '""'],
   ["function fxReduced(){ return !!", "function fxReduced(){ return !"],
+  ["結案 60 + 釘板 25", "結案 50 + 釘板 35"],
+  ["−3 per extra question", "−2 per extra question"],
+  ['u("diffFree")+" "+d.freeAsks', 'u("diffFree")+" "+d.askCost'],
+  ["free=d.freeAsks-countAsked();", "free=d.freeAsks-countAsked()-1;"],
+  ["'−'+d.askCost)+'</button>'", "'−1')+'</button>'"],
+  ["' '+r.boardScore+' / 25（'", "' '+r.correctPins+' / 25（'"],
+  ["resetCase(i); renderCase(); roundStart(); w.className", "resetCase(0); renderCase(); roundStart(); w.className"],
+  ['case "accuse": runDrama(', 'case "accuse": S.accused++; saveGame(); runDrama('],
+  ["else if(S.screen===\"verdict\") renderVerdict();", "else if(S.screen===\"verdict\"){ judge(); renderVerdict(); }"],
+  ['document.getElementById("gradeseal"); if(!g) return;', 'document.getElementById("gradeseal");'],
   ["if(FL || !window.DawnFocusLock) return FL;", "if(FL) return FL;\n      DawnFocusLock.mount;"],
 ];
 const here = path.dirname(fileURLToPath(import.meta.url)), html = fs.readFileSync(path.join(here, "..", "index.html"), "utf8");

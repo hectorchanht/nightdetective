@@ -7,14 +7,17 @@
 //   (d) the save: progress, best result, language and difficulty survive a reload; a bad save never stops the game
 //   (e) the board: pin, move, unpin; the ceremony ends on the same numbers whether watched or skipped
 //   (f) sound off is silent, missing audio is harmless; the intro lifts by itself; reduced motion skips the theatre
+//   (g) what the game prints is what it does: rules, tiers, the price on a question, the verdict sheet
+//   (h) a scene cut short: language change, reload or a second tap during the lamp wipe, the accusation or the ceremony
 // KNOWN lists checks that fail today because of a reported bug. They print BUG and do not turn the run red; once the bug is
 // fixed the run does turn red until its line is taken off the list, so a fix is never left unguarded.
-// Usage: node game-core.mjs [--file other.html]
+// Usage: node game-core.mjs [--file other.html | --url https://nightdetective.dawnstudio.app/] [--browser webkit]
+//   webkit = the engine of Safari on iPhone; once per machine: npx playwright install webkit
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import * as playwright from "playwright";
 
 const KNOWN = {
   "(d) sound off survives a reload": "drift-sound-setting-not-saved-2026-12-29",
@@ -22,13 +25,15 @@ const KNOWN = {
   "(d) a wrong accusation on 捕快 does not use up the one of 地獄夜": "drift-hell-night-limit-can-be-bypassed-2026-12-29",
   "(d) a case solved on 地獄夜 is not called lost when reopened": "coverage-solved-hell-case-says-lost-2026-12-29",
   "(e) Enter twice on the charge judges once": "coverage-double-enter-judges-twice-2026-12-29",
+  "(g) the guide says the first questions are free, in four languages": "drift-guide-says-every-question-costs-2026-12-29",
   "(d) an old tab does not wipe a result won in a newer one": "coverage-old-tab-wipes-progress-2026-12-29",
 };
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), at = process.argv.indexOf("--file");
-const html = fs.readFileSync(at > 0 ? path.resolve(process.argv[at + 1]) : path.join(root, "index.html"));
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), opt = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+let url = opt("--url");
+const html = url ? await (await fetch(url)).text() : fs.readFileSync(path.resolve(opt("--file") || path.join(root, "index.html")));
 const server = http.createServer((req, res) => { if (req.url !== "/") { res.writeHead(404); return res.end(); } res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); res.end(html); });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const url = `http://127.0.0.1:${server.address().port}/`;
+url ||= `http://127.0.0.1:${server.address().port}/`;
 
 const fails = [], seen = new Set();
 const check = (name, ok, detail = "") => {
@@ -36,12 +41,13 @@ const check = (name, ok, detail = "") => {
   if (KNOWN[name]) { if (ok) fails.push(name); console.log(ok ? `FAIL ${name} — fixed: take it off KNOWN` : `BUG  ${name} — ${KNOWN[name]}`); return; }
   if (!ok) fails.push(name); console.log(`${ok ? "ok  " : "FAIL"} ${name}${!ok && detail ? " — " + detail : ""}`);
 };
-const browser = await chromium.launch(), errors = [];
+const host = new URL(url).hostname, engine = opt("--browser") || "chromium";
+const browser = await playwright[engine].launch(), errors = [];
 // reduced motion by default: no intro, no wipe, a short accusation scene
 const open = async ({ motion = false, init, arg } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: motion ? "no-preference" : "reduce" });
   ctx.setDefaultTimeout(8000);
-  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  await ctx.route((u) => u.hostname !== host, (r) => r.abort());
   if (init) await ctx.addInitScript(init, arg);
   return visit(ctx);
 };
@@ -241,8 +247,80 @@ await run("(f) sound and motion", async () => {
   check("(f) a wrong redeem code unlocks nothing and says so", await page.evaluate(() => localStorage.getItem("dawn-tester-unlock") === null && !!document.querySelector("#dawnRedeemMsg.bad"))); await page.context().close();
 });
 
+await run("(g) printed text", async () => {
+  const LANGS = ["zh", "en", "ja", "ko"], page = await open(), nums = (s) => (s.match(/\d+/g) || []).map(Number);
+  const sheet = () => page.evaluate(() => document.getElementById("sheetbody").innerText), lang = async (l) => { await page.click("#langbtn"); await page.click(`#langrow [data-lang="${l}"]`); };
+  const D = await page.evaluate(() => DIFFS), off = [], notFree = [];
+  for (const l of LANGS) {
+    await lang(l); await page.click('[data-act="guide"]'); const text = await sheet(), t = await page.evaluate(() => ({ rule: u("r4"), note: u("diffNote"), hint: u("askHint"), spent: u("accSpent"), tiers: DIFF_ORDER.map(diffWords) })); await page.click("#sheetclose");
+    if (nums(t.rule).join() !== "60,25,15" || !text.includes(t.rule)) off.push(`${l} rule: ${t.rule}`);
+    if (nums(t.note.replace("1問ごと", "")).join() !== [D.hell.freeAsks, D.hell.askCost].join() || !text.includes(t.note)) off.push(`${l} note: ${t.note}`);
+    const once = { zh: "只容一次", en: "one accusation", ja: "一度きり", ko: "단 한 번" }[l];
+    if (D.hell.accusations !== 1 || ![t.note, t.spent].every((x) => x.toLowerCase().includes(once))) off.push(`${l}: one accusation is not said`);
+    Object.values(D).forEach((d, i) => { if (nums(t.tiers[i]).join() !== [d.freeAsks, d.askCost, ...(d.accusations ? [d.accusations] : [])].join() || !text.includes(t.tiers[i])) off.push(`${l} tier: ${t.tiers[i]}`); });
+    if (!{ zh: /免費/, en: /free|beyond|extra/i, ja: /無料/, ko: /무료/ }[l].test(t.hint)) notFree.push(l);
+  }
+  check("(g) the guide prints the numbers the game uses, in four languages", !off.length, off.join(" | "));
+  check("(g) the guide says the first questions are free, in four languages", !notFree.length, notFree.join());
+  await lang("zh");
+
+  // every question of case 1 by taps: the price on the button is what the score then loses
+  const wrong = [], clean = async () => { await page.evaluate(() => localStorage.removeItem("yean-save-v1")); await page.reload(); };
+  const eff = () => page.evaluate(() => { const a = S.accused, e = judge().effScore; S.accused = a; S.result = null; return e; });
+  for (const diff of Object.keys(D)) {
+    await clean(); await page.click(`[data-diff="${diff}"]`); await start(page, 0);
+    const qs = await page.evaluate(() => Object.entries(cur().interviews).flatMap(([s, q]) => q.map((_, i) => [s, i]))); let n = 0;
+    for (const [who, q] of qs) {
+      const before = await eff(); await page.click(`[data-act="focus"][data-id="${who}"]`); await page.click(`.qbtn[data-q="${q}"]`);
+      const label = (await page.textContent('#sheet [data-act="ask"]')).trim(), free = D[diff].freeAsks - n; await page.click('#sheet [data-act="ask"]'); await page.click("#sheetclose"); n++;
+      const lost = before - await eff(), says = free > 0 ? /免費問 (\d+)$/.exec(label) : /−(\d+)$/.exec(label);
+      if (!says || +says[1] !== (free > 0 ? free : D[diff].askCost) || lost !== (free > 0 ? 0 : Math.min(before, D[diff].askCost))) wrong.push(`${diff} question ${n}: "${label}", lost ${lost}`);
+    }
+    if (n <= D[diff].freeAsks) wrong.push(`${diff}: only ${n} questions, never past the free ones`);
+  }
+  check("(g) the price on a question is what it costs, on three tiers", !wrong.length, wrong.slice(0, 4).join(" | "));
+
+  await clean(); await page.click('[data-diff="normal"]');
+  await start(page, 0); await spot(page, "gate"); await spot(page, "well"); await tab(page, "board"); await pin(page, "gold-dust", "bakeneko"); await pin(page, "paw-prints", "tengu");
+  await accuse(page, "bakeneko", "gold-dust"); await page.click('[data-act="verdictinfo"]');
+  const text = await sheet(), r = await page.evaluate(() => S.result);
+  const want = [`${r.caseScore} / 60`, `${r.boardScore} / 25`, `${r.correctPins}/2`, `${r.effScore} / 15`, `${r.total} / 100`];
+  check("(g) the verdict sheet prints the score the board shows", r.boardScore < 25 && want.every((w) => text.includes(w)) && (await shown(page)).total === `${r.total} / 100`, want.join(", ") + " in " + text);
+  await page.context().close();
+});
+
+await run("(h) cut short", async () => {
+  const lifted = (p) => p.waitForFunction(() => !document.getElementById("intro")), settled = (p) => p.waitForFunction(() => S.screen === "case" && document.getElementById("wipe").className === "");
+  const ready = async (diff, who) => { const p = await open({ motion: true }); await lifted(p); await p.click(`[data-diff="${diff}"]`); await start(p, 0); await settled(p); await spot(p, "gate"); await tab(p, "accuse"); await p.click(`[data-act="accusewho"][data-id="${who}"]`); await p.click('[data-act="accuseclue"][data-id="gold-dust"]'); return p; };
+  const charge = async (p) => { await p.click('[data-act="accuse"]'); await p.waitForFunction(() => document.getElementById("drama").className !== ""); };
+  const inCeremony = async (p) => { await p.waitForFunction(() => S.screen === "verdict"); return p.evaluate(() => !S.ceremonyDone); };
+  // the scene lies over the control; its own click handler is what a key press reaches
+  const toEnglish = (p) => p.evaluate(() => document.querySelector('#langrow [data-lang="en"]').click());
+
+  let p = await open({ motion: true }); await lifted(p);
+  await p.evaluate(() => { for (const s of ['[data-act="open"][data-i="0"]', '[data-act="open"][data-i="1"]', '#langrow [data-lang="en"]']) document.querySelector(s).click(); });
+  await settled(p); await p.waitForTimeout(700);
+  check("(h) two cases tapped and the language changed during the lamp wipe: the last one opens, in English", await p.evaluate(() => S.caseIdx === 1 && S.liveCaseId === "case2" && !document.getElementById("wipe").className && document.querySelector(".casebtn").getAttribute("aria-label").includes(CASES[1].title.en))); await p.context().close();
+
+  p = await ready("hell", "tengu"); await charge(p); await p.reload(); await lifted(p); const c = (await saved(p)).progress.case1; await start(p, 0); await settled(p); await tab(p, "accuse");
+  check("(h) a reload during the accusation: none spent, the clue kept, the case can still be charged", c.accused === 0 && !!c.collected["gold-dust"] && !(await p.$("#accspent")), JSON.stringify(c)); await p.context().close();
+
+  p = await ready("normal", "bakeneko"); await charge(p); await toEnglish(p); await p.waitForFunction(() => S.screen === "verdict" && S.ceremonyDone);
+  check("(h) a language change during the accusation: one verdict, in English", await p.evaluate(() => S.accused === 1 && S.result.solved && !document.getElementById("drama").className && document.querySelector(".stamp").getAttribute("aria-label").startsWith(UI.verdictSolved.en))); await p.context().close();
+
+  p = await ready("normal", "bakeneko"); await charge(p); let early = await inCeremony(p); await p.waitForTimeout(700); early = early && await p.evaluate(() => !S.ceremonyDone); await toEnglish(p);
+  await p.waitForFunction(() => S.ceremonyDone); await p.waitForTimeout(300); const v = await shown(p);
+  check("(h) a language change during the ceremony: it still ends on the real numbers, judged once", early && v.total === "75 / 100" && v.grade === "A" && v.rows.join() === "60 / 60,0 / 25,15 / 15" && await p.evaluate(() => S.accused === 1 && !document.querySelector(".srow.pre")), JSON.stringify([early, v])); await p.context().close();
+
+  p = await ready("hell", "bakeneko"); await charge(p); early = await inCeremony(p); await p.reload(); const kept = await saved(p);
+  check("(h) a reload during the ceremony: the solved case is already stored", early && kept.solvedCount.case1 === true && kept.caseResults.case1.total === 75, JSON.stringify([early, kept.caseResults])); await p.context().close();
+
+  p = await ready("normal", "bakeneko"); await charge(p); early = await inCeremony(p); await p.click('[data-act="home"]'); await p.waitForTimeout(3200);
+  check("(h) leaving during the ceremony: the case list stays, nothing lands on it late", early && await p.evaluate(() => S.screen === "home" && !document.getElementById("impact").classList.contains("show") && !!document.querySelector(".casecard"))); await p.context().close();
+});
+
 check("no page errors", !errors.length, [...new Set(errors)].join(" | "));
 for (const k of Object.keys(KNOWN)) if (!seen.has(k)) { fails.push(k); console.log(`FAIL ${k} — on KNOWN but never checked`); }
 await browser.close(); server.close();
-console.log(fails.length ? `\ngame-core FAILED: ${fails.length} check(s)` : "\ngame-core ok");
+console.log(fails.length ? `\ngame-core FAILED: ${fails.length} check(s)` : `\ngame-core ok (${engine}, ${host})`);
 process.exit(fails.length ? 1 : 0);
