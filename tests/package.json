@@ -7,6 +7,7 @@
     "test:screen-first": "node screen-first.mjs",
     "test:one-button": "node one-button.mjs",
     "test:icon-law": "node icon-law.mjs",
+    "break": "node break.mjs",
     "test:game-core": "node game-core.mjs",
     "test:publish": "node publish.test.mjs",
     "test:series-label": "node series-label.test.mjs",
