@@ -27,3 +27,5 @@ https://nightdetective.dawnstudio.app/ 的線上網站檔案；本 repo 是部�
 **按鈕單一來源（conv-676）：** 按鈕的外觀（填色、邊框、陰影、按下／選中狀態）只存在於 `index.html` 的 `.btn` 區塊：`.btn` + 一種外觀（`ghost`、`red`、`line`、`spent`、`night`、`lamp`、`empty`；`flat` = 沒有下緣厚邊；`sign` = 只有圖示）。按鈕自己的 class（`.qbtn`、`.spot`、`.stage`……）只負責尺寸與位置。不是按鈕的空位使用 `.holder`。固定測試：`cd tests && npm run test:one-button`；fleet lint（T36）以同一標準判定。
 
 **在共用 Mac 或上行網絡不穩時執行完整測試：** `tests/suite-online.sh [log]` 等待共用 lib 有回應，取得主機的 suite lock，執行 `npm test`；若測試失敗，只有在執行期間網絡曾中斷時才會重跑。
+
+**下一步只有一個金掣（Supercell gate，2027-01-01）：** 首頁以 `.btn.gold` 標示下一宗未破案件，其餘案件用較細 `line` 掣；新玩家首案由首位有線索之疑犯開場，首條有線索之問題亦為金色，三撳得首條線索。`tests/first-case.mjs` 守住。

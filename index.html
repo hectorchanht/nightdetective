@@ -65,6 +65,7 @@
       .btn{--edge:var(--jade-deep);--sink:var(--jade);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px solid var(--edge);background:var(--sink);color:var(--on-jade);font-weight:900;font-size:15px;letter-spacing:.05em;padding:8px 14px;border-radius:10px;box-shadow:0 3px 0 var(--edge);width:100%;}
       .btn:not(.flat):active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge);}
       .btn.ghost{--edge:var(--line);--sink:var(--panel);color:var(--ink);}
+      .btn.gold{--edge:#6f5510;--sink:var(--gold);color:#1c1808;}   /* the one next step: the next open case, then the first question with a clue */
       .btn.red{--edge:#7e271e;--sink:var(--red);color:#fff;}
       .btn.line{--edge:var(--jade);--sink:var(--panel);color:var(--jade-deep);}
       .btn.spent{--edge:var(--line);--sink:var(--panel2);color:var(--ink2);}
@@ -106,14 +107,15 @@
       .steps{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;color:var(--ink2);}
       .steps .st{display:inline-flex;align-items:center;gap:3px;color:var(--ink);}
       .guide .more{position:absolute;right:0;top:0;color:var(--ink2);}
-      .cases{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;flex:1 1 auto;grid-auto-rows:minmax(104px,150px);align-content:start;}
+      .cases{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;flex:1 1 auto;grid-auto-rows:minmax(104px,auto);align-content:start;}
       .casecard{display:flex;align-items:stretch;gap:10px;padding:10px;}
       .caseart{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0;background:none;border:0;color:var(--ink);text-align:left;}
       .caseart .art{position:relative;flex:none;display:grid;place-items:center;align-self:stretch;width:96px;min-height:76px;border-radius:8px;background:#1c1e17;color:#e9b949;--sink:#1c1e17;}
       .caseart .facts{display:grid;gap:2px;}
       .caseart .facts .stat{min-height:22px;}
       .caseart .facts .pair{display:flex;gap:12px;}
-      .playbtn{align-self:center;flex:none;width:64px;height:64px;border-radius:12px;}
+      .playbtn{align-self:center;flex:none;width:48px;height:48px;border-radius:12px;}
+      .casecard.lead{flex-wrap:wrap;} .lead .caseart{flex:1 0 100%;} .lead .playbtn{width:100%;height:64px;}
 
       /* ---------- case head ---------- */
       .casehead{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none;}
@@ -694,7 +696,7 @@
     var DIFF_KEY = "yean-diff-v1";
     </script>
     <!-- DAWN GLYPH LIB — every sign of this game comes from the shared lib; a new sign is added there first -->
-    <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.11.0"></script>
+    <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.15.0"></script>
     <!-- GAME FOCUS LOCK — the one shared Dawn component (dawnstudio.app/lib/dawn-focus-lock/v1), config only here -->
     <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
     <script>
@@ -1151,17 +1153,18 @@
               + stars(d.level, L(d.name), k==="hell") + stat("ask", d.freeAsks+' −'+d.askCost, u("diffFree"), {size:15}) + stat("accuse", d.accusations||"∞", u("diffAcc"), {size:15}) + '</button>';
           }).join("")
         + '</div><div class="cases" role="group" aria-label="'+attr(u("caseFiles"))+'">';
+      var lead=CASES.findIndex(function(c){ return !S.solvedCount[c.id]; });   /* the next open case */
       CASES.forEach(function(c, i){
         var solved = !!S.solvedCount[c.id];
         var cres = (S.caseResults && S.caseResults[c.id]) ? S.caseResults[c.id] : null;
         var name = L(c.no)+" "+L(c.title);
-        h += '<div class="card casecard">'
+        h += '<div class="card casecard'+(i===lead?" lead":"")+'">'
           + '<button type="button" class="caseart" data-act="caseinfo" data-i="'+i+'"'+say(name+(solved?" · "+u("solvedTag"):"")+" · "+u("infoT"))+'>'
           + '<span class="art">'+sg(c.g,52,L(c.title))+(solved ? corner("check",u("solvedTag"),"tr jade") : '')+'</span>'
           + '<span class="facts">'+stars(c.level, L(c.difficulty))
           + '<span class="pair">'+stat("person", c.suspects.length, u("suspectsN"))+stat("clue", clueCount(c), u("cluesN"))+'</span>'
           + (solved && cres ? stat("trophy", cres.total, u("gradeName")+" "+cres.grade) : '')+'</span></button>'
-          + '<button type="button" class="btn sign playbtn" data-act="open" data-i="'+i+'"'+say(u("startCase")+" · "+name)+'>'+sg("play",30,u("startCase"))+'</button>'
+          + '<button type="button" class="btn sign playbtn'+(i===lead?" gold":" line")+'" data-act="open" data-i="'+i+'"'+say(u("startCase")+" · "+name)+'>'+sg("play",i===lead?34:24,u("startCase"))+'</button>'
           + '</div>';
       });
       app.innerHTML = h+'</div></div>';
@@ -1181,15 +1184,19 @@
       S.fresh={}; S.lastPin=null;   /* one-shot feedback: it plays once, never again on the next tap */
     }
 
+    /* a new player with hints on: no case solved, no clue in hand */
+    function noClueYet(){ return D().hints && !Object.keys(S.solvedCount).length && !Object.keys(S.collected).length; }
+    function hasClue(c, id){ return (c.interviews[id]||[]).some(function(q){ return q.clue; }); }
     function tabAskHTML(){
       var c=cur(), id=S.focus || c.suspects[0]; S.focus=id;
       var h = stripHTML("ask")
         + '<button type="button" class="btn lamp flat sign stage" data-act="who" data-id="'+id+'"'+say(L(ROSTER[id].name)+" · "+u("infoT"))+'>'
         + faceSVG(id, currentExpr(id), "") + '<span class="more">'+sg("info",20,"")+'</span></button>'
-        + '<div class="qlist">';
+        + '<div class="qlist">', lead=noClueYet();   /* one gold question at a time */
       (c.interviews[id]||[]).forEach(function(q, qi){
         var asked=!!S.asked[S.caseIdx+":"+id+":"+qi], hint=q.clue && !asked && D().hints;
-        h += '<button type="button" class="btn sign qbtn'+(asked?" spent flat asked":" line")+'" data-act="readq" data-id="'+id+'" data-q="'+qi+'"'+say(L(q.q)+(hint?" · "+u("mayClue"):""))+'>'
+        var gold=hint && lead; if(gold) lead=false;
+        h += '<button type="button" class="btn sign qbtn'+(asked?" spent flat asked":gold?" gold":" line")+'" data-act="readq" data-id="'+id+'" data-q="'+qi+'"'+say(L(q.q)+(hint?" · "+u("mayClue"):""))+'>'
           + sg(q.g,36,L(q.q)) + (asked ? corner("check","","tr jade") : hint ? corner("clue","","tr bronze hint") : '') + '</button>';
       });
       return h + '</div>';
@@ -1428,6 +1435,7 @@
       } else {
         S.collected={}; S.asked={}; S.examined={}; S.pins={}; S.accused=0;
       }
+      if(noClueYet()) S.focus=CASES[i].suspects.filter(function(id){ return hasClue(CASES[i], id); })[0] || S.focus;   /* the first questions of a first case lead somewhere */
       S.fresh={};
       S.pickClue=null; S.accuseWho=null; S.accuseClue=null; S.result=null; S.ceremonyDone=false; clearCeremony();
       if(fresh) saveGame();

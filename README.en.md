@@ -27,3 +27,5 @@ Pins: `cd tests && npm test` (`icon-law.mjs`: every surface, four languages, thr
 **One button source (conv-676):** a button's look (fill, border, shadow, pressed / checked state) lives only in the `.btn` block of `index.html`: `.btn` + a look (`ghost`, `red`, `line`, `spent`, `night`, `lamp`, `empty`; `flat` = no drop edge; `sign` = icon only). The button's own class (`.qbtn`, `.spot`, `.stage` …) only sizes and places it. An empty place that is not a button wears `.holder`. Pin: `cd tests && npm run test:one-button`; the fleet lint (T36) judges the same.
 
 **Full suite on a shared Mac or a stalling uplink:** `tests/suite-online.sh [log]` waits for the shared libs to answer, takes the host suite lock, runs `npm test`, and repeats a red run only if the network failed while it ran.
+
+**One gold next step (Supercell gate, 2027-01-01):** `.btn.gold` marks the next open case on home; the other cases wear a smaller `line` button. A new player's first case opens on a suspect who has a clue, and the first question that gives one is gold: three taps to the first clue. Pinned by `tests/first-case.mjs`.

@@ -113,6 +113,7 @@ try {
   check("(d) Escape closes it and focus returns to the opener", !(await sheet(page)).on && await page.evaluate(() => document.activeElement.dataset.act === "guide" && !app.hasAttribute("inert")));
   s = await tap('.caseart[data-i="1"]'); check("(d) case sheet: title and story", s.title === "天岩戶熄燈案" && /長明燈無故熄滅/.test(s.text), s.title); await close();
   await page.click('[data-act="open"][data-i="0"]'); await page.waitForFunction(() => S.screen === "case" && document.getElementById("wipe").className === ""); await page.waitForTimeout(300);
+  await page.click('.strip [data-id="bakeneko"]');   // a first case opens on a suspect with a clue (first-case.mjs); the tell is on this one
   s = await tap(".stage"); check("(d) suspect sheet: name and trait", s.title === "化貓・小鈴" && /頸掛金鈴/.test(s.text)); await close();
   s = await tap('.qbtn[data-q="1"]');
   check("(d) question sheet prints the question", /你頸上的金鈴/.test(s.text), s.text);

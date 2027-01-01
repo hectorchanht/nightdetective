@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node indexing.test.mjs && node favicon.test.mjs && node focus-lock.mjs && node icon-law.mjs && node one-button.mjs && node screen-first.mjs",
+    "test": "node indexing.test.mjs && node favicon.test.mjs && node focus-lock.mjs && node icon-law.mjs && node one-button.mjs && node screen-first.mjs && node first-case.mjs",
     "test:screen-first": "node screen-first.mjs",
+    "test:first-case": "node first-case.mjs",
     "test:one-button": "node one-button.mjs",
     "test:icon-law": "node icon-law.mjs",
     "test:favicon": "node favicon.test.mjs",
