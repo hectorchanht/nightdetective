@@ -29,3 +29,7 @@ https://nightdetective.dawnstudio.app/ 的線上網站檔案；本 repo 是部�
 **在共用 Mac 或上行網絡不穩時執行完整測試：** `tests/suite-online.sh [log]` 等待共用 lib 有回應，取得主機的 suite lock，執行 `npm test`；若測試失敗，只有在執行期間網絡曾中斷時才會重跑。
 
 **下一步只有一個金掣（Supercell gate，2027-01-01）：** 首頁以 `.btn.gold` 標示下一宗未破案件，其餘案件用較細 `line` 掣；新玩家首案由首位有線索之疑犯開場，首條有線索之問題亦為金色，三撳得首條線索。`tests/first-case.mjs` 守住。
+
+## 存檔與新手禮包
+
+案件進度存於 `nightdetective.save`（共用 Dawn Save，另有 `.bak` 及 `.corrupt`）；舊鍵 `yean-save-v1` 只讀一次，不改動。新手禮包用共用 Dawn Pack，位於 ⚙，破首案後出現：線索券 ×3（於線索面板指出該線索關乎誰）及玉燈。`tests/save-pack.mjs` 守住：舊進度保留、壞檔有備份、印出等於實發、只可買一次。

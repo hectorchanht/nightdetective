@@ -29,3 +29,7 @@ Pins: `cd tests && npm test` (`icon-law.mjs`: every surface, four languages, thr
 **Full suite on a shared Mac or a stalling uplink:** `tests/suite-online.sh [log]` waits for the shared libs to answer, takes the host suite lock, runs `npm test`, and repeats a red run only if the network failed while it ran.
 
 **One gold next step (Supercell gate, 2027-01-01):** `.btn.gold` marks the next open case on home; the other cases wear a smaller `line` button. A new player's first case opens on a suspect who has a clue, and the first question that gives one is gold: three taps to the first clue. Pinned by `tests/first-case.mjs`.
+
+## Save and starter pack
+
+Case files are kept in `nightdetective.save` (shared Dawn Save, plus `.bak` and `.corrupt`); the old key `yean-save-v1` is read once and never changed. The starter pack is the shared Dawn Pack, in the ⚙ sheet once the first case is solved: three clue tickets (on a clue's sheet, name who it is about) and a jade lantern. `tests/save-pack.mjs` pins it: old progress kept, a damaged save recovered, printed = given, sold once.

@@ -71,6 +71,8 @@
       .btn.spent{--edge:var(--line);--sink:var(--panel2);color:var(--ink2);}
       .btn.night{--sink:#1c1e17;border:0;color:#e9b949;}
       .btn.lamp{--edge:var(--line);--sink:var(--panel);background-image:radial-gradient(circle at 50% 46%,rgba(233,185,73,.34),transparent 62%);color:var(--ink2);}
+      .nightwatch .btn.lamp{background-image:radial-gradient(circle at 50% 46%,rgba(72,196,148,.42),transparent 62%);}
+      .nightwatch .guide::before{background:radial-gradient(closest-side,rgba(72,196,148,.45),transparent);}
       .btn.empty,.holder{border:2px dashed var(--line);background:none;color:var(--ink2);}   /* .holder: the same empty place when it is not a button */
       .btn.empty.on,.holder.on{--sink:var(--red-soft);border:2px solid var(--red);background:var(--sink);color:var(--ink);}
       .btn.flat{box-shadow:none;}   /* no drop edge: no press travel, not dimmed when disabled */
@@ -346,6 +348,7 @@
     <div id="drama" aria-hidden="true"></div>
     <canvas id="fx" aria-hidden="true"></canvas>
     <div id="wipe" aria-hidden="true"></div>
+    <div id="dawnPack"></div>
     <div id="sheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheettitle"><div class="sheethead"><h2 id="sheettitle"></h2><button type="button" class="btn ghost flat sign sqbtn" id="sheetclose" data-act="close"></button></div><div class="sheetbody" id="sheetbody"></div></div></div>
     <div id="intro" aria-hidden="true"><div class="moon"></div><div class="lampglow"></div><div class="intitle dot" id="introtitle">玉降夜案</div><div class="inhint" id="introhint"></div></div>
 
@@ -628,6 +631,9 @@
       pinsPill:{zh:"釘選", en:"Pins", ja:"留め", ko:"고정"},
       askHint:{zh:"揀問題查問——每問一題，效率分會扣。兇手說謊時，眼神與汗不會說謊。", en:"Pick a question — each one costs efficiency. When a culprit lies, their eyes and sweat don't.", ja:"質問を選ぶ——1問ごとに効率が下がる。犯人が嘘をつく時、目と汗は嘘をつかない。", ko:"질문을 고른다——질문할 때마다 효율이 깎인다. 범인이 거짓말할 때, 눈과 땀은 거짓말을 하지 않는다."},
       tapSuspect:{zh:"點上方靈怪切換查問對象。", en:"Tap a spirit above to switch who you question.", ja:"上の霊をタップして質問相手を切り替える。", ko:"위 령을 탭해 심문 대상을 바꾼다."},
+      saveT:{zh:"存檔", en:"Save", ja:"セーブ", ko:"저장"},
+      useTicket:{zh:"用線索券：關乎誰？", en:"Use a clue ticket: who is it about?", ja:"手がかり券を使う：誰のこと？", ko:"단서권 사용: 누구 이야기?"},
+      aboutW:{zh:"此線索關乎", en:"This clue is about", ja:"この手がかりが指すのは", ko:"이 단서가 가리키는 이는"},
       mayClue:{zh:"可能問出線索", en:"may yield a clue", ja:"手がかりの気配", ko:"단서가 나올지도"},
       sceneHint:{zh:"點現場細查。痕跡不會說謊，但要你親手翻出來。", en:"Tap a spot to search it. Traces never lie, but you must dig them out.", ja:"現場をタップして調べる。痕跡は嘘をつかないが、自分で掘り出すもの。", ko:"현장을 탭해 조사한다. 흔적은 거짓말하지 않지만, 직접 파내야 한다."},
       examined:{zh:"已細查", en:"Searched", ja:"調査済", ko:"조사 완료"},
@@ -697,6 +703,9 @@
     </script>
     <!-- DAWN GLYPH LIB — every sign of this game comes from the shared lib; a new sign is added there first -->
     <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.15.0"></script>
+    <!-- Dawn Save: the shared versioned device save. Dawn Pack: the shared starter pack card. -->
+    <script src="https://dawnstudio.app/lib/dawn-save/v1/dawn-save.js"></script>
+    <script src="https://dawnstudio.app/lib/dawn-pack/v1/dawn-pack.js"></script>
     <!-- GAME FOCUS LOCK — the one shared Dawn component (dawnstudio.app/lib/dawn-focus-lock/v1), config only here -->
     <script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
     <script>
@@ -712,7 +721,8 @@
       collected:{}, asked:{}, examined:{},
       pins:{}, pickClue:null, accuseWho:null, accuseClue:null,
       result:null, solvedCount:{}, caseResults:{}, progress:{}, liveCaseId:null,
-      diff:"normal", accused:0, fresh:{}
+      diff:"normal", accused:0, fresh:{},
+      pack:false, tickets:0, told:{}
     };
     try{ var savedDiff=localStorage.getItem(DIFF_KEY); if(savedDiff && DIFFS[savedDiff]) S.diff=savedDiff; }catch(e){}
     function D(){ return DIFFS[S.diff] || DIFFS.normal; }
@@ -734,35 +744,38 @@
     }
     function roundStart(){ if(lockMount()) FL.roundStart(); }
     function roundEnd(){ if(lockMount()) FL.roundEnd(); }
-    /* ================= PERSISTENT SAVE (yean-save-v1) ================= */
-    var SAVE_KEY = "yean-save-v1";
+    /* ================= PERSISTENT SAVE =================
+       Shared Dawn Save (key "nightdetective.save"). The case file before 2027-01-01, "yean-save-v1", is read once and left untouched. */
+    var SAVE = window.DawnSave ? DawnSave.open({ key:"nightdetective.save", version:1,
+      defaults:{ solvedCount:{}, caseResults:{}, progress:{}, pack:false, tickets:0, told:{} },
+      legacy:function(get){ var d=JSON.parse(get("yean-save-v1")); if(d && d.v!==1) throw new Error("unknown save version"); if(d) delete d.v; return d; },
+      onStatus:function(){ setTimeout(saveNotice, 0); } })
+      : { data:function(){ return {}; }, update:function(){ return false; }, status:function(){ return "unsaved"; } };
+    var SAVE_LOST = { zh:"存檔功能載入唔到，閂咗頁進度就冇。", en:"Saving did not load. Your progress is lost when you close the page.", ja:"保存機能を読み込めません。ページを閉じると進行は消えます。", ko:"저장 기능을 불러오지 못했습니다. 페이지를 닫으면 진행이 사라집니다." };
+    function saveNotice(){
+      var st=SAVE.status();
+      if(st!=="ok") openSheet(u("saveT"), "<p>"+esc(L(window.DawnSave ? DawnSave.TEXT[st] : SAVE_LOST))+"</p>");
+    }
     function saveClone(o){ try{ return JSON.parse(JSON.stringify(o||{})); }catch(e){ return {}; } }
     function saveGame(){
-      try{
-        if(!S.progress) S.progress={};
-        if(S.liveCaseId){
-          S.progress[S.liveCaseId]={
-            collected:saveClone(S.collected),
-            asked:saveClone(S.asked),
-            examined:saveClone(S.examined),
-            pins:saveClone(S.pins),
-            accused:S.accused||0
-          };
-        }
-        var data={ v:1, solvedCount:S.solvedCount||{}, caseResults:S.caseResults||{}, progress:S.progress||{} };
-        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-      }catch(e){}
+      if(S.liveCaseId){
+        S.progress[S.liveCaseId]={
+          collected:saveClone(S.collected),
+          asked:saveClone(S.asked),
+          examined:saveClone(S.examined),
+          pins:saveClone(S.pins),
+          accused:S.accused||0
+        };
+      }
+      return SAVE.update(function(d){
+        ["solvedCount","caseResults","progress","tickets","told"].forEach(function(k){ d[k]=S[k]; });
+        d.pack=d.pack||S.pack;
+      });
     }
     function loadGame(){
-      try{
-        var raw=localStorage.getItem(SAVE_KEY);
-        if(!raw) return;
-        var d=JSON.parse(raw);
-        if(!d || d.v!==1) return;
-        if(d.solvedCount && typeof d.solvedCount==="object") S.solvedCount=d.solvedCount;
-        if(d.caseResults && typeof d.caseResults==="object") S.caseResults=d.caseResults;
-        if(d.progress && typeof d.progress==="object") S.progress=d.progress;
-      }catch(e){}
+      var d=saveClone(SAVE.data());
+      ["solvedCount","caseResults","progress","told"].forEach(function(k){ S[k]=d[k]||{}; });
+      S.tickets=Math.max(0, Math.floor(d.tickets)||0); S.pack=d.pack===true;
     }
     loadGame();
     var app = document.getElementById("app");
@@ -829,7 +842,18 @@
         + (S.screen==="case" ? '<p class="muted">'+esc(diffWords(S.diff))+'</p>'+guideHTML() : ''));
     }
     function openWho(id){ var r=ROSTER[id]; openSheet(L(r.name), '<div class="talk">'+faceSVG(id,currentExpr(id),"mid")+'<div><p class="muted">'+esc(L(r.kind))+'</p><p>'+esc(L(r.trait))+'</p></div></div>'); }
-    function openClue(id){ openSheet(L(cur().clues[id].title), clueCardHTML(id, true)); }
+    function openClue(id){ openSheet(L(cur().clues[id].title), clueCardHTML(id, true)+ticketHTML(id)); }
+    /* a clue ticket (starter pack) names the suspect a clue in hand is about; a used one stays used for that clue, also on a retry */
+    function toldKey(id){ return cur().id+":"+id; }
+    function ticketHTML(id){
+      var who=cur().clues[id].about;
+      if(S.told[toldKey(id)]) return '<div class="talk" id="told">'+faceSVG(who,"calm","mid")+'<p>'+esc(u("aboutW"))+" "+esc(L(ROSTER[who].name))+'</p></div>';
+      return S.tickets>0 && S.collected[id] ? '<button type="button" class="btn" data-act="ticket" data-id="'+id+'">'+sg("seek",22,"")+esc(u("useTicket"))+" ×"+S.tickets+'</button>' : "";
+    }
+    function useTicket(id){
+      if(!(S.tickets>0) || !S.collected[id] || S.told[toldKey(id)]) return;
+      S.tickets--; S.told[toldKey(id)]=true; saveGame(); sndClue(); openClue(id);
+    }
     function openScene(id){ var sp=cur().scenes.filter(function(x){ return x.id===id; })[0]; openSheet(L(sp.name), '<p>'+esc(L(sp.desc))+'</p>'+clueCardHTML(sp.clue)); }
     /* a question is read first; asking it (and paying for it) is the button under it */
     function openAsk(id, qi, fresh){
@@ -1469,6 +1493,7 @@
         case "caseinfo": sndTap(); openCaseInfo(parseInt(t.getAttribute("data-i"),10)); break;
         case "who": sndTap(); openWho(t.getAttribute("data-id")); break;
         case "clueinfo": sndTap(); openClue(t.getAttribute("data-id")); break;
+        case "ticket": useTicket(t.getAttribute("data-id")); break;
         case "verdictinfo": sndTap(); openVerdictInfo(); break;
         case "readq": sndTap(); openAsk(t.getAttribute("data-id"), parseInt(t.getAttribute("data-q"),10)); renderCase(); break;
         case "home": sndTap(); roundEnd(); renderHome(); break;
@@ -1552,9 +1577,27 @@
       if(S.sound) sndTap();
     });
 
+    /* ================= STARTER PACK (canon STARTER PACK STANDARD) =================
+       What the card prints is what packGrant() adds. */
+    var PACK_TICKETS=3;
+    function packGrant(){
+      S.tickets+=PACK_TICKETS; S.pack=true;
+      if(!saveGame()){ S.tickets-=PACK_TICKETS; S.pack=false; }
+      dressLamp();
+    }
+    function dressLamp(){ document.body.classList.toggle("nightwatch", S.pack); }
+    dressLamp();
+    if(window.DawnPack) DawnPack.mount({ host:"#dawnPack", langKey:"yean-lang",
+      items:[{ glyph:"seek", n:PACK_TICKETS, name:{ zh:"線索券", en:"Clue ticket", ja:"手がかり券", ko:"단서권" } },
+        { glyph:"tower-flame", n:1, name:{ zh:"夜巡者玉燈", en:"Night patrol jade lantern", ja:"夜回りの玉灯", ko:"야경꾼의 옥등" } }],
+      value:{ zh:"一張券 = 指出手上一條線索關乎誰 ・ 玉燈只換燈光顏色", en:"One ticket = names who one clue in hand is about ・ the lantern changes the light only", ja:"券1枚 = 手元の手がかり1つが誰のことか分かる ・ 玉灯は光の色だけ", ko:"단서권 1장 = 가진 단서 하나가 누구 이야기인지 알려 준다 ・ 옥등은 빛 색만" },
+      ready:function(){ return Object.keys(S.solvedCount).length>0; }, owned:function(){ return S.pack; }, grant:packGrant });
+    else console.error("Night Detective: shared Dawn Pack did not load, no starter pack card");
+
     applyLangChrome();
     lockMount();
     renderHome();
+    saveNotice();
 
     /* ================= NIGHTFALL INTRO ================= */
     (function(){
@@ -1641,7 +1684,7 @@ setTimeout(mount,600);setTimeout(mount,1800);
 
 <!-- DAWN GAME SETTINGS (遊戲畫面第一法): language, sound, redeem code / tester unlock live behind one ⚙ — shared lib https://dawnstudio.app/lib/dawn-game-settings/v1/, config only here -->
 <script src="https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js"></script>
-<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"yean-lang","reserve":[".topstrip-in"],"sections":[{"key":"lang","sel":"#langrow","force":"flex"},{"key":"sound","sel":"#soundbtn"}],"hide":["#langbtn"]});</script>
+<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"yean-lang","reserve":[".topstrip-in"],"sections":[{"key":"lang","sel":"#langrow","force":"flex"},{"key":"sound","sel":"#soundbtn"},{"key":"other","sel":"#dawnPack","label":window.DawnPack&&DawnPack.TITLE}],"hide":["#langbtn"]});</script>
 <!-- /DAWN GAME SETTINGS -->
 <!-- Dawn Analytics: the shared fleet module, inlined byte for byte (github.com/hectorchanht/dawn-analytics, v1.5.0). Anonymous, no cookies, Do-Not-Track stops it. -->
 <script>
