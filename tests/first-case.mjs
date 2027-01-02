@@ -5,19 +5,14 @@
 //   (b) solving a case does not move the gold button to the next one, or it stays when all are solved;
 //   (c) a new player's first case opens on a suspect without a clue, or the gold question does not give one within four taps;
 //   (d) the gold question is still there once a clue is in hand, or shows on the hint-free difficulty.
-import path from "node:path";
 import { chromium } from "playwright";
+import { check, failures, routes, url } from "./helpers/page.mjs";
 
-const opt = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
-const file = path.resolve(opt("--file") || new URL("../index.html", import.meta.url).pathname), url = opt("--url") || "http://nightdetective.test/";
-let bad = 0;
-const check = (name, ok, got) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : " — " + JSON.stringify(got)}`); if (!ok) bad++; };
 const browser = await chromium.launch();
 try {
   for (const [width, height] of [[320, 568], [390, 844]]) {
     const at = `${width}x${height}`, ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
-    await ctx.route(/cloudflareinsights|posthog|fonts\./, (r) => r.abort());
-    await ctx.route("http://nightdetective.test/**", (r) => new URL(r.request().url()).pathname === "/" ? r.fulfill({ path: file, contentType: "text/html" }) : r.fulfill({ status: 404 }));
+    await routes(ctx);
     const page = await ctx.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(url); await page.waitForFunction(() => window.DawnGlyph && document.querySelector(".playbtn svg"));
@@ -46,4 +41,4 @@ try {
     await ctx.close();
   }
 } finally { await browser.close(); }
-console.log(bad ? `${bad} FAILED` : "first-case ok"); process.exit(bad ? 1 : 0);
+console.log(failures() ? `${failures()} FAILED` : "first-case ok"); process.exit(failures() ? 1 : 0);

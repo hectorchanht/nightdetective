@@ -6,22 +6,17 @@
 //   (c) the card shows before the first case is solved, gives something without the tester unlock, gives other numbers than
 //       it prints, comes back after a reload, or can be bought twice; the card does not fit 320px;
 //   (d) a clue ticket names the wrong suspect, is charged twice for one clue, or is offered with none left.
-import path from "node:path";
 import { chromium } from "playwright";
+import { check, failures, routes, url } from "./helpers/page.mjs";
 
-const opt = (k) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : null; };
-const file = path.resolve(opt("--file") || new URL("../index.html", import.meta.url).pathname), url = opt("--url") || "http://nightdetective.test/";
 const KEY = "nightdetective.save", OLD = "yean-save-v1";
 const old = { v: 1, solvedCount: { case1: true }, caseResults: { case1: { grade: "A", total: 88, caseScore: 60, boardScore: 18, effScore: 10, solved: true, diff: "hard" } },
   progress: { case1: { collected: { "gold-dust": true, "paw-prints": true }, asked: { "0:tengu:0": true }, examined: { "0:gate": true }, pins: { "gold-dust": "bakeneko" }, accused: 1 } } };
-let bad = 0;
-const check = (name, ok, got) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${ok ? "" : " — " + JSON.stringify(got)}`); if (!ok) bad++; };
 const same = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), { got, want });
 const browser = await chromium.launch(), booted = (page) => page.waitForFunction(() => document.querySelector("#dgsSheet #dawnPack") && document.querySelector(".playbtn svg"));
 async function open(seed, init) {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
-  await ctx.route(/cloudflareinsights|posthog|fonts\./, (r) => r.abort());
-  await ctx.route("http://nightdetective.test/**", (r) => new URL(r.request().url()).pathname === "/" ? r.fulfill({ path: file, contentType: "text/html" }) : r.fulfill({ status: 404 }));
+  await routes(ctx);
   await ctx.addInitScript((kv) => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const k in kv) localStorage.setItem(k, kv[k]); } }, seed);
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage(), errors = []; page.on("pageerror", (e) => errors.push(String(e)));
@@ -59,6 +54,7 @@ await Promise.all([
     check("(d) a ticket names the right suspect and is charged once", told.text.endsWith(told.name) && told.left === 2 && !told.again, told);
     const after = await page.evaluate(() => { useTicket("gold-dust"); const twice = S.tickets; resetCase(0, true); S.collected = { "gold-dust": true, "paw-prints": true }; openClue("gold-dust"); const kept = !!document.getElementById("told"); S.tickets = 0; openClue("paw-prints"); return { twice, kept, none: !document.querySelector('[data-act="ticket"]') }; });
     same("(d) never charged twice, kept on a retry, not offered with none left", after, { twice: 2, kept: true, none: true });
+    same("(d) another clue names another suspect", await page.evaluate(() => { S.tickets = 1; S.collected = { "kappa-hand": true }; useTicket("kappa-hand"); return document.getElementById("told").innerText.trim().endsWith(ROSTER.kappa.name.zh); }), true);
     check("no page errors", !errors.length, errors); await done();
   })(),
   (async () => {
@@ -81,4 +77,4 @@ await Promise.all([
   })(),
 ]).catch((e) => check("suite ran", false, String(e.stack || e)));
 await browser.close();
-console.log(bad ? `save-pack FAIL (${bad})` : "save-pack ok"); process.exit(bad ? 1 : 0);
+console.log(failures() ? `save-pack FAIL (${failures()})` : "save-pack ok"); process.exit(failures() ? 1 : 0);
